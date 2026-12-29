@@ -114,7 +114,7 @@ heads = "".join(f'<div class="ch{" m" if c[2] else ""}" id="col{i}" style="left:
 lanes = "".join(f'<div class="lane" style="height:{ROW[i]+2*PAD}px"><a class="ln" href="#{l[0]}/1"><b>{e(l[1])}</b><span>{e(l[2])}</span></a></div>' for i, l in enumerate(D.LANES))
 def box_html(b):
     s = [re.sub(r"(\d) pm|Day (\d+)", lambda m: m[0].replace(" ", "\u00a0"), t) for t in b["short"]]
-    body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody:</i> {e(s[0])}</span><span class="t v"><i>On a venue:</i> {e(s[1])}</span>'
+    body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody.</i> {e(s[0])}</span><span class="t v"><i>On a venue.</i> {e(s[1])}</span>'
     star = f'<span class="num" aria-label="Step {b["step"]} of the main route">{b["step"]}</span>' if b["key"] else ""
     if b["id"] == "teslo.0": star += '<span class="start">Start here</span>'
     tm = f'<em>{e(b["time"])}</em>' if b["time"] != D.COLS[b["c"]][0] else ""
@@ -153,7 +153,7 @@ def route(cls, w, h, left, r):
     s += "".join(f'<text class="dy" x="{lx(i):.1f}" y="12" text-anchor="middle">{"Day " if i == 0 else ""}{t}</text>' for i, t in enumerate(days))
     s += f'<path class="rt" d="{d}"/><path class="rg" pathLength="1" d="{d}"/>'
     for i, ((c, k), (n, b)) in enumerate(zip(pos, D.STEPS), 1):
-        s += f'<a class="nd" data-s="{i}" href="#full/{b.split()[0]}" aria-label="Step {i}: {e(n)}"><circle cx="{lx(c):.1f}" cy="{ly[k]:.1f}" r="{r}"/><text x="{lx(c):.1f}" y="{ly[k]+5:.1f}">{i}</text></a>'
+        s += f'<a class="nd" data-s="{i}" href="#full/{b.split()[0]}" aria-label="Step {i}, {e(n)}"><circle cx="{lx(c):.1f}" cy="{ly[k]:.1f}" r="{r}"/><text x="{lx(c):.1f}" y="{ly[k]+5:.1f}">{i}</text></a>'
     return s + "</svg>"
 actors = "".join(f'<a href="#{l[0]}/1"><b>{e(l[1])}</b><span>{e(l[3])}</span></a>' for l in D.LANES)
 home = (SRC / "home.html").read_text().replace("%%ROUTE%%", route("lg", 640, 420, 124, 19) + route("sm", 330, 360, 0, 17)).replace("%%ACTORS%%", actors)
@@ -203,7 +203,7 @@ for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Gei
     page = page.replace(f"%%{k}%%", v)
 assert "%%" not in page
 PRINT = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{t}</title><style>@page{{size:A4;margin:17mm 19mm}}body{{font:10.4pt/1.38 system-ui,"Segoe UI",Arial,sans-serif;color:#04060c;margin:0}}h2{{font-size:17pt;line-height:1.15;margin:0 0 7pt}}h3{{font-size:11.5pt;margin:10pt 0 3pt;break-after:avoid}}p,ul,ol{{margin:0 0 5pt}}ul,ol{{padding-left:15pt}}li{{margin-bottom:2pt}}a{{color:inherit}}sup{{line-height:0;font-size:7.5pt}}sup a{{text-decoration:none}}.fn{{border-top:.5pt solid #9aa3b5;margin-top:9pt;padding-top:5pt;font-size:8.3pt;line-height:1.3}}</style>{b}</html>"""
-for n, t, b in (("description", "Teslo acquires SpaceY: description", desc), ("ai-log", "Part 1 AI log", ailog)):
+for n, t, b in (("description", "Teslo acquires SpaceY, description", desc), ("ai-log", "Part 1 AI log", ailog)):
     (ROOT / f"docs/{n}.print.html").write_text(PRINT.format(t=t, b=b))
 (ROOT / "index.html").write_text(page)
 print(f"index.html {len(page)//1024} KB · {len(boxes)} boxes · {len(D.ARROWS)} arrows · drawing {W}×{H}")

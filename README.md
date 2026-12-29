@@ -1,9 +1,9 @@
-# Teslo acquires SpaceY: tokenized share flow
+# Teslo acquires SpaceY, a tokenized share flow
 
 An interactive flow diagram of a cash-or-stock acquisition for holders of a tokenized share, from the announcement until the tokens are retired. Teslo, SpaceY and the deal are fictional.
 
-- **Interactive page:** https://kishansreenivasan.github.io/teslo-spacey-flow/
-- **One-page diagram (A3):** [flow-diagram.pdf](flow-diagram.pdf)
+- **Interactive page** https://kishansreenivasan.github.io/teslo-spacey-flow/
+- **One-page diagram (A3)** [flow-diagram.pdf](flow-diagram.pdf)
 
 The homepage has the ten-step route, a payout calculator and the main decisions. Behind it are a full view with one lane per actor, a step-by-step walk for each actor, and the written description. It is one HTML file that loads nothing from outside.
 
@@ -15,4 +15,4 @@ The homepage has the ten-step route, a payout calculator and the main decisions.
 
 Token roles come from Securitize's public [DSToken code](https://github.com/securitize-io/dstoken). Other sources are in the description's footnotes.
 
-Fonts: Geist and Geist Mono, under the SIL Open Font License (`src/fonts/OFL.txt`).
+The fonts are Geist and Geist Mono, under the SIL Open Font License (`src/fonts/OFL.txt`).

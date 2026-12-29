@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Teslo × SpaceY token flow</title>
-<meta name="description" content="How holders of a tokenized SpaceY share elect cash or stock, get paid and see their tokens retired: a flow diagram with one lane per actor.">
+<meta name="description" content="How holders of a tokenized SpaceY share elect cash or stock, get paid and see their tokens retired. A flow diagram with one lane per actor.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4h7v8h5' fill='none' stroke='%23285de1' stroke-width='3'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Geist;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:100 900}@font-face{font-family:"Geist Mono";src:url(data:font/woff2;base64,%%F2%%) format("woff2");font-weight:100 900}
@@ -90,7 +90,7 @@ dialog{border:0;padding:0;margin:0 0 0 auto;width:60vw;max-width:none;height:100
 dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 .dh{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 64px 10px 28px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}.dh .seg{margin:0}.dh .x{top:8px}
 .doc{padding:26px 28px 40px;max-width:760px}.doc h2{font-size:27px;line-height:1.2;margin-bottom:14px}.doc h3{font-size:19px;margin:26px 0 8px}.doc p,.doc li{margin-bottom:10px}.doc ul{padding-left:20px}.doc .fn{border-top:1px solid var(--line);margin-top:30px;padding:14px 0 0 20px;font-size:14px;color:var(--mute)}.doc sup{line-height:0}
-.po{display:none}
+.po{display:none}.hand i{font-style:normal;color:var(--mute);margin-left:8px}
 @media(max-width:1000px){.withmock{grid-template-columns:1fr}.wrong ul{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.bar{padding:0 8px 0 12px}.bar button{padding:10px 8px;font-size:14px}.bar .out{display:none}.bar .pri{padding:11px 14px}.under,.wrong ul{grid-template-columns:1fr}.two{grid-template-columns:1fr;gap:20px}.rail{display:flex;overflow-x:auto;padding:4px 0}.rail li{flex:none}.rail a{display:block;padding:0 18px 0 0}.rail a::before{display:block;margin-bottom:6px}.rail li:not(:last-child) a::after{left:11px;right:0;top:9px;bottom:auto;width:auto;height:2px}.tip{display:block}dialog{width:100vw}.dh{padding-left:16px}.doc{padding:20px 16px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:64px 1fr;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
 @media(max-width:480px){.bar .w{display:none}}
@@ -110,19 +110,19 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 <main>
 %%HOME%%
 <section id="full" hidden>
-<h1>Teslo acquires SpaceY: from announcement to retired token</h1>
+<h1>Teslo acquires SpaceY, from announcement to retired token</h1>
 <p class="how">Follow 1 to 10. Click any card for what happens and why. Click a lane name to follow one actor.</p>
-<p class="asm">Assumption: the token is the share itself, on SpaceY’s register, the model Securitize has announced for issuer-sponsored shares.</p>
+<p class="asm">We assume the token is the share itself, on SpaceY’s register, the model Securitize has announced for issuer-sponsored shares.</p>
 <div class="tools"><button id="every" aria-pressed="false">Show every step</button><button id="zoom" aria-pressed="false">Zoom in</button><span class="leg"><b>Blue</b> is the main route. Dashed vertical lines mark the noon cutoff on Day 30 and the 4 pm pause on Day 35.</span><span class="tip">On a small screen it is easier to <a href="#investor/1">follow one actor</a>.</span></div>
 <div class="sheet"><div class="scroller" id="scroller">%%GRID%%</div>
 <div class="under"><div class="wrong"><h2>If it goes wrong</h2><ul>%%WRONG%%</ul></div>
 <div class="side"><div><h2>When each venue stops</h2><table class="stack"><thead><tr><th>Venue</th><th>Stops</th><th>Who</th><th>How</th></tr></thead><tbody>%%PAUSES%%</tbody></table></div>
 <div class="notes"><h2>The math, per verified investor</h2><ul>
 <li>p = min(1, 0.30 × S ÷ C). S is all SpaceY shares, C is all cash-elected shares, tokenized or not.</li>
-<li>For n cash tokens and m others, with all wallets added together: cash = $180 × p × n, rounded down to the cent. Teslo = 0.40 × ((1 − p) × n + m), rounded down to whole tokens.</li>
+<li>For n cash tokens and m others, with all wallets added together, cash = $180 × p × n, rounded down to the cent, and Teslo = 0.40 × ((1 − p) × n + m), rounded down to whole tokens.</li>
 <li>The fraction left over is paid in cash at Teslo’s average price (VWAP) over the 5 trading days ending on Day 35.</li>
-<li>100 tokens, all cash, p = 0.60: $10,800 plus 16 Teslo. 7 tokens, stock: 2 Teslo plus cash for 0.8.</li>
-<li>Roles in <a href="https://github.com/securitize-io/dstoken" target="_blank" rel="noopener">Securitize’s DSToken code</a>: the issuer mints; the transfer agent locks, seizes and pauses; either can burn; only master unpauses and sets the mint cap.</li>
+<li>100 tokens, all cash at p = 0.60, get $10,800 plus 16 Teslo. 7 tokens, all stock, get 2 Teslo plus cash for 0.8.</li>
+<li>Roles come from <a href="https://github.com/securitize-io/dstoken" target="_blank" rel="noopener">Securitize’s DSToken code</a>. The issuer mints. The transfer agent locks, seizes and pauses. Either can burn. Only master unpauses and sets the mint cap.</li>
 </ul></div></div></div></div>
 </section>
 <section id="actor" hidden><nav class="tabs" id="tabs" aria-label="Actors"></nav><svg class="mini" id="mini" role="img" aria-label="Position in the full flow. Click to jump."></svg><div class="two"><ol class="rail" id="rail"></ol><div class="step" id="step" aria-live="polite"></div></div></section>
@@ -140,17 +140,17 @@ const steps=l=>D.boxes.filter(b=>b.lane===l),link=b=>`#${b.lane}/${steps(b.lane)
 const ORIG={description:'docs/description.pdf'};
 let who=0,zoomed=false,last=null,cur=null;
 const ins=b=>D.arrows.flatMap(a=>a.to.includes(b.id)?a.frm.map(f=>[box[f],a]):[]),outs=b=>D.arrows.flatMap(a=>a.frm.includes(b.id)?a.to.map(t=>[box[t],a]):[]);
-const hands=(b,href)=>{const f=(l,arrow,w)=>l.map(([o,a])=>`<a class="${a.key?'k':''}" href="${href(o)}">${arrow} ${w} ${lane[o.lane].name}: ${a.label}</a>`).join('');const i=ins(b),o=outs(b);
+const hands=(b,href)=>{const f=(l,arrow,w)=>l.map(([o,a])=>`<a class="${a.key?'k':''}" href="${href(o)}">${arrow} ${w} ${lane[o.lane].name}<i>${a.label}</i></a>`).join('');const i=ins(b),o=outs(b);
  return i.length+o.length?`<h3>Handoffs</h3><div class="hand">${f(i,'←','from')}${f(o,'→','to')}</div>`:''};
 const why=b=>`<h3>Why</h3><p class="why">${b.why}</p>${b.ref?`<button class="more" data-ref="${b.ref}">See the decision</button>`:''}`;
-const chip=b=>`<p class="chip">${b.time} · ${D.cols[b.c].phase}</p>${b.step?`<p class="chip"><b>Step ${b.step} of ${D.steps.length}: ${D.steps[b.step-1].name}</b></p>`:''}`;
+const chip=b=>`<p class="chip">${b.time} · ${D.cols[b.c].phase}</p>${b.step?`<p class="chip"><b>Step ${b.step} of ${D.steps.length}</b></p>`:''}`;
 
 function fit(){const w=$('scroller').clientWidth;if(!w)return;const f=Math.min(1.15,w/D.W),small=innerWidth<900,on=zoomed||small;
  $('scroller').classList.toggle('zoomed',on);$('grid').style.setProperty('--z',on?(small?1:Math.max(1,f*1.35)):f);$('zoom').textContent=zoomed?'Fit to width':'Zoom in';$('zoom').setAttribute('aria-pressed',zoomed);$('zoom').hidden=small}
 function closeDrawer(back){$('drawer').hidden=true;document.body.classList.remove('dopen');document.querySelectorAll('.box.on').forEach(b=>b.classList.remove('on'));if(!$('full').hidden)fit();if(back&&last){last.focus({preventScroll:true});history.replaceState(null,'','#full')}}
 function drawer(b){closeDrawer();const el=document.querySelector(`[data-id="${b.id}"]`);el.classList.add('on');last=el;
- const t=b.full.length>1?`<p><b>Self-custody:</b> ${b.full[0]}</p><p style="margin-top:10px"><b>On a venue:</b> ${b.full[1]}</p>`:`<p>${b.full[0]}</p>`;
- $('drawer').innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>${chip(b)}<h2>${lane[b.lane].name}: ${b.label.toLowerCase()}</h2><h3>What happens</h3>${t}${why(b)}${b.step&&b.step<D.steps.length?`<a class="nx" href="#full/${D.steps[b.step].first}">Next: ${b.step+1}. ${D.steps[b.step].name}</a>`:''}${hands(b,o=>'#full/'+o.id)}<a class="walk" href="${link(b)}">Follow this actor step by step</a>`;
+ const t=b.full.length>1?`<p><b>Self-custody</b><br>${b.full[0]}</p><p style="margin-top:10px"><b>On a venue</b><br>${b.full[1]}</p>`:`<p>${b.full[0]}</p>`;
+ $('drawer').innerHTML=`<button class="x" id="dx" aria-label="Close">×</button><p class="chip">${lane[b.lane].name}</p>${chip(b)}<h2>${b.label}</h2><h3>What happens</h3>${t}${why(b)}${b.step&&b.step<D.steps.length?`<a class="nx" href="#full/${D.steps[b.step].first}">Next, step ${b.step+1}<br>${D.steps[b.step].name}</a>`:''}${hands(b,o=>'#full/'+o.id)}<a class="walk" href="${link(b)}">Follow this actor step by step</a>`;
  $('drawer').hidden=false;document.body.classList.add('dopen');fit();$('drawer').scrollTop=0;$('dx').onclick=()=>closeDrawer(true);$('drawer').focus({preventScroll:true});
  const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight||r.right>innerWidth-(zoomed?410:0)||r.left<0)el.scrollIntoView({block:'center',inline:'center'})}
 
@@ -164,7 +164,7 @@ function walk(l,n){const S=steps(l),b=S[n-1];cur=[l,n];const i=D.lanes.findIndex
  const main=`${chip(b)}<h2>${b.label}</h2><p class="what">${b.full[v]}</p>${hands(b,link)}${why(b)}`;
  $('step').innerHTML=(b.full.length>1?`<div class="seg" role="group" aria-label="Kind of holder"><button data-who="0" aria-pressed="${!who}">Self-custody</button><button data-who="1" aria-pressed="${!!who}">On a venue</button></div>`:'')
  +(b.mock?`<div class="withmock"><div>${main}</div><div id="mock"></div></div>`:main)
- +`<div class="go">${n>1?`<a href="#${l}/${n-1}">Back</a>`:''}${n<S.length?`<a class="n" href="#${l}/${n+1}">Next</a>`:`${nextLane?`<a class="n" href="#${nextLane.id}/1">Next actor: ${nextLane.name}</a>`:''}<a href="#full">See the full flow</a>`}<span>Step ${n} of ${S.length}</span></div>`;
+ +`<div class="go">${n>1?`<a href="#${l}/${n-1}">Back</a>`:''}${n<S.length?`<a class="n" href="#${l}/${n+1}">Next</a>`:`${nextLane?`<a class="n" href="#${nextLane.id}/1">Next actor, ${nextLane.name}</a>`:''}<a href="#full">See the full flow</a>`}<span>Step ${n} of ${S.length}</span></div>`;
  if(b.mock)$('mock').append($('mock-'+b.mock).content.cloneNode(true))}
 
 function docs(d,ref){for(const k in ORIG){$('doc-'+k).hidden=k!==d}

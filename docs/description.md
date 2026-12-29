@@ -1,6 +1,6 @@
-### Teslo acquires SpaceY: the tokenized flow
+### Teslo acquires SpaceY, the tokenized flow
 
-My first assumption, which frames the whole flow, is that the SpaceY token is the share itself, not a 1:1 tokenized copy of a share held by a custodian. It sits on SpaceY’s register with Securitize as transfer agent, the model Securitize has announced for issuer-sponsored shares.[^1] I rejected Securitize’s other model, used for stocks the issuer has not sponsored, where a broker holds the share and the token is a security entitlement to it.[^2] It adds a custodian and a second reconciliation at payout. Wherever possible I use what Securitize’s public token code (DSToken) already supports, so there are no new contracts to audit.[^3] I assume Teslo’s token is on the same chain and SpaceY verification covers Teslo. I decided to leave out the tax treatment of the merger.
+My first assumption, which frames the whole flow, is that the SpaceY token is the share itself, not a one-for-one tokenized copy of a share held by a custodian. It sits on SpaceY’s register with Securitize as transfer agent, the model Securitize has announced for issuer-sponsored shares.[^1] I rejected Securitize’s other model, used for stocks the issuer has not sponsored, where a broker holds the share and the token is a security entitlement to it.[^2] It adds a custodian and a second reconciliation at payout. Wherever possible I use what Securitize’s public token code (DSToken) already supports, so there are no new contracts to audit.[^3] I assume Teslo’s token is on the same chain and SpaceY verification covers Teslo. I decided to leave out the tax treatment of the merger.
 
 ### How a holder elects, and whether the token still trades
 
@@ -24,7 +24,7 @@ I chose Day 35 as the close date for trading, so that holders can trade until th
 
 ### Proration and fractions
 
-The exchange agent computes one factor across all SpaceY shares, because the cap applies to the whole deal: p = min(1, 0.30 × all shares ÷ cash-elected shares). I assume it is final on Day 33, since brokers using guaranteed delivery have two more business days to deliver shares.[^5] Cash is rounded down to the cent and stock to whole tokens.
+The exchange agent computes one factor across all SpaceY shares, because the cap applies to the whole deal. The factor is p = min(1, 0.30 × all shares ÷ cash-elected shares). I assume it is final on Day 33, since brokers using guaranteed delivery have two more business days to deliver shares.[^5] Cash is rounded down to the cent and stock to whole tokens.
 
 For fractions I considered the paper method, which sells pooled fractions and pays later. I chose Teslo’s 5-trading-day average price ending Day 35 instead, because it is known before payout, so holders are paid once. Fractions are computed per investor, so splitting wallets cannot turn shares into cash.
 
@@ -34,14 +34,14 @@ Payout waits until the exchange agent and Teslo confirm and the cash is funded. 
 
 ### Questions before building
 
-- **Teslo:** If Securitize’s onchain register counted as delivery, could the token cutoff move to 5 pm? What price does the merger agreement set for fractions?
-- **Venues:** Can you lock elected tokens, send totals to the exchange agent by 5 pm on Day 30 and halt at 4 pm on Day 35? Will lending governance freeze borrows on Day 0?
-- **Legal:** Can a stablecoin legally count as the cash payment, and who pays if it loses its peg? Do the token terms let us take back tokens paid by mistake?
-- **Engineering:** Can the whole payout finish between the Day 35 close and Day 36 morning?
+- **Teslo.** If Securitize’s onchain register counted as delivery, could the token cutoff move to 5 pm? What price does the merger agreement set for fractions?
+- **Venues.** Can you lock elected tokens, send totals to the exchange agent by 5 pm on Day 30 and halt at 4 pm on Day 35? Will lending governance freeze borrows on Day 0?
+- **Legal.** Can a stablecoin legally count as the cash payment, and who pays if it loses its peg? Do the token terms let us take back tokens paid by mistake?
+- **Engineering.** Can the whole payout finish between the Day 35 close and Day 36 morning?
 
 [^1]: Daniel Kuhn, “Securitize to Launch ‘Real,’ Not ‘Synthetic’ Stocks Onchain as Tokenization Sector Blooms,” *The Block*, December 16, 2025; Securitize, “Securitize and Computershare Announce an Agreement to Enable Tokenized Shares for U.S. Issuers,” press release, PR Newswire, April 29, 2026.
 
-[^2]: Securitize, “Securitize Stocks: Tokenized U.S. Stocks,” accessed December 29, 2026.
+[^2]: Securitize, “Securitize Stocks,” accessed December 29, 2026.
 
 [^3]: Securitize, *dstoken*, GitHub repository, commit fcdf62f, October 29, 2026.
 
