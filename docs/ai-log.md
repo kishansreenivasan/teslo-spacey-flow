@@ -1,14 +1,14 @@
 # **Part 1 AI log**
 
-## Links to your conversations
+## Links to my conversations
 
 I used Claude, one agent per job, on Opus 5.5 and on Opus 5.6 for the diagram. The [chat history](https://kishansreenivasan.github.io/teslo-spacey-flow/chat-history/) shows how the agents worked and the key exchanges.
 
-## The context you gave it
+## The context I gave it
 
 I pasted the brief as it was, aiming for a flow that works end to end. My rules were one question at a time, lettered options with trade-offs, holes in my answers pointed out, and later, follow Securitize’s public code. The reviewer saw only the brief, the log and the draft diagram.
 
-## Where AI got it wrong and how you noticed
+## Where AI got it wrong and how I noticed
 
 - It made the token a custody receipt. The reviewer found that Securitize’s is the share.
 - It took Day 34 as the last trading day. Rereading the brief, I saw it says Day 35.
@@ -17,7 +17,7 @@ I pasted the brief as it was, aiming for a flow that works end to end. My rules 
 - It said 4 pm was in the brief and left a claim unsourced. I asked, and both were fixed.
 - It added two steps I never decided. The design agent flagged them and I kept both.
 
-## What you decided yourself
+## What I decided myself
 
 I made all 36 decisions. These ideas were mine, not the AI’s.
 
@@ -27,6 +27,6 @@ I made all 36 decisions. These ideas were mine, not the AI’s.
 - “Cash for n, stock for m”, so no holder needs to know the default.
 - A cap on total Teslo minted, so an over-mint is impossible.
 
-## Time spent and what you would do differently
+## Time spent and what I would do differently
 
 About 4.5 hours, 1 understanding the brief, 2 drafting, 1 revising and 30 minutes on the diagram. Next time I would run the review and code check early, since they changed 19 of 36.
