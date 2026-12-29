@@ -123,8 +123,9 @@ grid = (f'<div class="grid main" id="grid" style="width:{W}px;height:{H}px"><div
         f'{arrows}{"".join(map(box_html, D.BOXES))}{over}</div>')
 def plain(b):
     return " ".join(f"{p}{t}." for p, t in zip(("Self-custody. ", "On a venue. ") if len(b["short"]) > 1 else ("",), b["short"]))
+PDEF = " p is the share of each cash election that is paid in cash. The rest becomes stock."
 phone = "".join(f'<li><span class="pn">{i}</span><div><h2>{e(n)}</h2>' + "".join(
-    f'<button class="pb" data-lid="{k}"><b>{e(D.LANES[LI[boxes[k]["lane"]]][1])}</b><em>{e(boxes[k]["time"])}</em><span>{e(plain(boxes[k]))}</span></button>' for k in ids.split()) + '</div></li>'
+    f'<button class="pb" data-lid="{k}"><b>{e(D.LANES[LI[boxes[k]["lane"]]][1])}</b><em>{e(boxes[k]["time"])}</em><span>{e(plain(boxes[k]))}{PDEF if k == 'agent.4' else ''}</span></button>' for k in ids.split()) + '</div></li>'
     for i, (n, ids) in enumerate(D.STEPS, 1))
 wrong = "".join(f'<li><b>{e(a)}</b>{e(b)}</li>' for a, b in D.WRONG)
 pauses = "".join("<tr>" + "".join(f'<td data-l="{h}">{e(c)}</td>' for h, c in zip(("Venue", "Stops", "Who", "How"), r)) + "</tr>" for r in D.PAUSES)
