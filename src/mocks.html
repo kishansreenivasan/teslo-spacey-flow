@@ -1,0 +1,18 @@
+<template id="mock-notice"><figure class="mock"><figcaption>What the holder sees on Day 0 (example)</figcaption><div class="scr">
+<b class="mt">Teslo is acquiring SpaceY</b><p>For each SpaceY token you can choose <b>0.40 Teslo</b> or <b>$180 in cash</b>. Cash is limited, so part of a cash choice may be paid in Teslo.</p>
+<dl><dt>Day 10</dt><dd>Elections open. Repay any loan against SpaceY by now.</dd><dt>Day 30, noon New York</dt><dd>Elections close.</dd><dt>Day 35, 4 pm New York</dt><dd>Trading stops.</dd><dt>Day 36</dt><dd>You are paid.</dd></dl>
+<p>If you do nothing, you get Teslo.</p></div></figure></template>
+<template id="mock-elect"><figure class="mock"><figcaption>What the holder sees when electing (example: 120 tokens)</figcaption><div class="scr">
+<b class="mt">Choose cash or stock</b>
+<div class="fld"><span>Cash for</span><i>60</i><span>tokens</span></div><div class="fld"><span>Stock for</span><i>40</i><span>tokens</span></div>
+<p>20 tokens not elected. <b>Anything not elected gets stock.</b></p>
+<table><thead><tr><th></th><th>If p&nbsp;=&nbsp;0.60</th><th>Worst case, p&nbsp;=&nbsp;0.30</th></tr></thead><tbody><tr><td>Cash</td><td>$6,480</td><td>$3,240</td></tr><tr><td>Teslo tokens</td><td>33</td><td>40</td></tr><tr><td>Fraction, paid in cash</td><td>0.6</td><td>0.8</td></tr></tbody></table>
+<p class="s">p is the share of your cash choice that is paid in cash. It is final on Day 33. The worst case is every SpaceY share choosing cash.</p>
+<p class="s">After signing: 100 locked, 20 tradeable. You can change this until noon New York on Day 30.</p><span class="btn">Sign election</span></div></figure></template>
+<template id="mock-remind"><figure class="mock"><figcaption>What the holder sees on Day 30 (example)</figcaption><div class="scr">
+<b class="mt">Morning: elections close today at noon New York</b><p>Your election: cash for 60, stock for 40. 20 tokens not elected will get stock.</p><span class="btn">Change election</span><hr>
+<b class="mt">After noon: elections closed</b><p>Your 100 elected tokens stay locked until payout. Your other 20 can trade until 4 pm New York on Day 35. The final proration comes on Day 33.</p></div></figure></template>
+<template id="mock-statement"><figure class="mock"><figcaption>What the holder sees on Day 36 (example: p = 0.60, Teslo price $450)</figcaption><div class="scr">
+<b class="mt">Your SpaceY tokens have been paid out</b>
+<table><tbody><tr><td>SpaceY tokens burned</td><td>120</td></tr><tr><td>Teslo tokens received</td><td>33</td></tr><tr><td>Cash for your election</td><td>$6,480.00</td></tr><tr><td>Fraction: 0.6 Teslo × $450.00</td><td>$270.00</td></tr><tr class="tot"><td>Stablecoin received</td><td>$6,750.00</td></tr></tbody></table>
+<p class="s">Fractions use Teslo’s average price (VWAP) over the 5 trading days ending on Day 35.</p></div></figure></template>

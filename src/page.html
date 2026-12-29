@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teslo × SpaceY token flow</title>
+<meta name="description" content="How holders of a tokenized SpaceY share elect cash or stock, get paid and see their tokens retired: a flow diagram with one lane per actor.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 4h7v8h5' fill='none' stroke='%23c01071' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12181c);--ink:light-dark(#17242c,#e8eef1);--mute:light-dark(#53636c,#a3b3bb);--line:light-dark(#c3cdd2,#43525b);--t1:light-dark(#f3f7f9,#172025);--t2:light-dark(#fff,#12181c);--box:light-dark(#fff,#1d282e);--acc:light-dark(#c01071,#ff74b8);--soft:light-dark(#fdeef6,#3a1c2c);--brown:light-dark(#97480f,#e09a5f);--wf:light-dark(#eef1f3,#26323a);--top:56px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p,ul,ol,dl,figure{margin:0}
+[hidden]{display:none!important}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:var(--top);padding:0 max(16px,2vw);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .home{font-weight:700;text-decoration:none;margin-right:auto;white-space:nowrap}
+.bar button,.bar .nav{background:none;border:0;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:15px;white-space:nowrap}
+.bar button:hover,.bar .nav:hover{background:var(--wf)}
+.bar .nav[aria-current]{color:var(--acc);font-weight:600}
+.wrap{max-width:1180px;margin:0 auto;padding:44px 20px 40px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.12;letter-spacing:-.015em;text-wrap:balance;max-width:24ch}
+.terms{margin-top:14px;font-size:18px;max-width:62ch}
+.tag{display:inline-block;margin-top:14px;padding:4px 10px;border-radius:6px;background:var(--wf);color:var(--mute);font-size:14px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);margin:34px 0 36px;border-top:3px solid var(--line)}
+.strip a{position:relative;padding:14px 10px 10px 0;text-decoration:none;font-size:14px;line-height:1.35}
+.strip a::before{content:"";position:absolute;top:-8px;left:0;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--mute)}
+.strip a.m::before{background:var(--acc);border-color:var(--acc)}
+.strip b,.strip span{display:block}.strip a.m b{color:var(--acc)}.strip span{color:var(--mute)}.strip a:hover span{text-decoration:underline}
+.sub{font-size:20px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--box);text-decoration:none;font-size:15px;line-height:1.4}
+.card:hover{border-color:var(--ink)}.card b{font-size:17px}.card .role,.card small{color:var(--mute)}.card small{margin-top:auto;padding-top:6px;font-size:14px}
+.cta{display:inline-block;margin-top:28px;padding:14px 24px;border-radius:10px;border:0;background:light-dark(#c01071,#ff74b8);color:light-dark(#fff,#1d0a14);font-weight:600;font-size:17px;text-decoration:none}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* full view */
+#full{padding:20px max(16px,1.2vw) 48px}
+#full h1{font-size:26px;max-width:none}
+.fsub{color:var(--mute);margin-top:4px;font-size:15px;max-width:110ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 12px;font-size:14px}
+.tools button{border:1px solid var(--line);background:var(--box);border-radius:8px;padding:8px 14px}
+.tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--soft)}
+.leg{color:var(--mute)}.leg b{color:var(--acc)}
+.tip{display:none;width:100%;color:var(--mute)}
+.scroller.zoomed{overflow:auto;max-height:calc(100vh - 90px);border:1px solid var(--line)}
+.grid{position:relative;zoom:var(--z,1);font-size:13px;line-height:1.3;margin:0 auto}
+.heads{position:sticky;top:calc(var(--top)/var(--z,1));z-index:6;background:var(--bg);border-bottom:1px solid var(--line);width:100%}
+.zoomed .heads{top:0}
+.corner{position:sticky;left:0;width:132px;height:100%;background:var(--bg);z-index:2}
+.ch{position:absolute;bottom:8px;text-align:center}.ch b,.ch span{display:block}.ch b{font-size:14px}.ch span{color:var(--mute);font-size:12.5px}.ch.m b{color:var(--acc)}
+.lane{background:var(--t2)}.lane:nth-of-type(even){background:var(--t1)}
+.ln{position:sticky;left:0;z-index:5;display:flex;flex-direction:column;justify-content:center;width:132px;height:100%;padding:0 10px;background:inherit;text-decoration:none;border-right:1px solid var(--line)}
+.ln b{font-size:15px;line-height:1.2}.ln span{color:var(--mute);font-size:11.5px;margin-top:3px}.ln:hover b{text-decoration:underline}
+.wires{position:absolute;left:0;top:0;pointer-events:none;z-index:1}.wires.top{z-index:3}
+.e{fill:none;stroke:var(--mute);stroke-width:1.2}.ek{fill:none;stroke:var(--acc);stroke-width:2}.hf{fill:var(--mute)}.hkf{fill:var(--acc)}
+.un{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:2 5;opacity:.6}.mk{stroke:var(--acc);stroke-width:1.2;stroke-dasharray:3 5;opacity:.75}
+.al{font-size:11.5px;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.al.k{fill:var(--acc)}
+.box{position:absolute;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 9px;text-align:left;background:var(--box);border:1px solid var(--mute);border-radius:8px}
+.box.key{border:2px solid var(--acc);padding:5px 8px}.box:hover,.box.on{background:var(--soft)}
+.box .t{display:block;max-width:360px}.box i{font-style:normal;color:var(--mute)}.box .v{border-top:1px solid var(--line);padding-top:4px}
+.box em{font-style:normal;font-weight:600;font-size:12px}
+.star{position:absolute;right:5px;top:-9px;color:var(--acc);background:var(--bg);line-height:1;font-size:13px;padding:0 2px;border-radius:4px}
+.keyonly .box:not(.key),.keyonly .e,.keyonly .al:not(.k){opacity:.25}
+.under{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:28px 36px}
+.under h2{font-size:19px;margin-bottom:10px}
+.wrong{grid-column:1/-1}.wrong ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.wrong li{border:1.5px dashed var(--brown);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.45}.wrong b{display:block;color:var(--brown);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}
+.notes ul{padding-left:18px;font-size:14px}.notes li{margin-bottom:6px}
+/* drawer */
+.drawer:focus{outline:0}@media(min-width:900px){.dopen #full{padding-right:420px}}
+.drawer{position:fixed;z-index:18;right:0;top:var(--top);bottom:0;width:min(400px,100vw);overflow:auto;padding:22px;background:var(--bg);border-left:1px solid var(--line);box-shadow:-12px 0 30px #0002;animation:in .15s}
+.drawer h2{font-size:21px;margin:2px 36px 12px 0;line-height:1.2}.x{position:absolute;right:12px;top:12px;border:0;background:none;font-size:22px;width:44px;height:44px;border-radius:8px}.x:hover{background:var(--wf)}
+.chip{color:var(--mute);font-size:14px}.drawer .chip{margin-right:36px}.chip b{color:var(--acc)}
+.drawer h3,.step h3{font-size:14px;color:var(--mute);margin:18px 0 6px;font-weight:600}
+.hand{display:flex;flex-wrap:wrap;gap:8px}.hand a{padding:7px 12px;border:1px solid var(--line);border-radius:18px;text-decoration:none;font-size:14px;line-height:1.35;background:var(--box)}.hand a.k{border-color:var(--acc)}.hand a:hover{background:var(--soft)}
+.more{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.walk{display:inline-block;margin-top:22px;color:var(--acc);text-underline-offset:3px}
+@keyframes in{from{opacity:0;transform:translateX(14px)}}
+/* actor walk */
+#actor{max-width:1180px;margin:0 auto;padding:0 20px 48px}
+.tabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line)}.tabs a{flex:none;padding:13px 12px 11px;text-decoration:none;font-size:15px;color:var(--mute);border-bottom:3px solid transparent}.tabs a[aria-current]{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.mini{display:block;width:100%;height:84px;margin:16px 0 22px;cursor:pointer}
+.mini .r{fill:var(--line)}.mini .a{fill:var(--ink)}.mini .c{fill:var(--acc)}.mini .hl{fill:var(--wf)}.mini .co{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
+.two{display:grid;grid-template-columns:210px minmax(0,1fr);gap:36px}
+.rail{list-style:none;padding:0;position:relative}.rail a{display:grid;grid-template-columns:22px 1fr;padding:0 0 16px;text-decoration:none;font-size:15px;line-height:1.3;position:relative}
+.rail a::before{content:"";width:11px;height:11px;margin-top:4px;border:2px solid var(--mute);border-radius:50%;background:var(--bg);z-index:1}
+.rail li:not(:last-child) a::after{content:"";position:absolute;left:6.5px;top:12px;bottom:-6px;width:2px;background:var(--line)}
+.rail .done::before{background:var(--mute)}.rail [aria-current]{font-weight:700}.rail [aria-current]::before{background:var(--ink);border-color:var(--ink)}.rail .key[aria-current]::before{background:var(--acc);border-color:var(--acc)}
+.rail small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.step h2{font-size:28px;line-height:1.15;margin:4px 0 14px}.step .what{font-size:19px;line-height:1.5;max-width:62ch}.step .why{max-width:66ch}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;padding:3px;margin-bottom:18px}.seg button{border:0;background:none;padding:8px 14px;border-radius:7px;font-size:15px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.withmock{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:32px}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;align-items:center}.go a{padding:11px 20px;border:1px solid var(--line);border-radius:9px;text-decoration:none}.go a.n{border-color:var(--ink);font-weight:600}.go span{color:var(--mute);font-size:14px;margin-left:6px}
+.mock figcaption{color:var(--mute);font-size:14px;margin-bottom:8px}.scr{background:var(--wf);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:14px;line-height:1.45}
+.scr>*+*{margin-top:10px}.mt{display:block;font-size:16px;line-height:1.3}.scr dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.scr dt{font-weight:600}.scr dd{margin:0}.scr .s{color:var(--mute);font-size:13px}.scr hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.scr table{font-size:13.5px}.scr td:not(:first-child),.scr th:not(:first-child){text-align:right;padding-right:0;padding-left:10px}.tot td{font-weight:700}
+.fld{display:flex;gap:8px;align-items:center}.fld span:first-child{width:70px}.fld i{font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;min-width:72px;text-align:right}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;background:var(--mute);color:var(--bg);font-weight:600}
+/* documents */
+dialog{border:0;padding:0;margin:0 0 0 auto;width:60vw;max-width:none;height:100vh;height:100dvh;max-height:none;background:var(--bg);color:var(--ink);overflow:auto}
+dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
+.dh{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 64px 10px 28px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}.dh .seg{margin:0}.dh .x{top:8px}
+.doc{padding:26px 28px 40px;max-width:760px}.doc h2{font-size:27px;line-height:1.2;margin-bottom:14px}.doc h3{font-size:19px;margin:26px 0 8px}.doc p,.doc li{margin-bottom:10px}.doc ul{padding-left:20px}.doc .fn{border-top:1px solid var(--line);margin-top:30px;padding:14px 0 0 20px;font-size:14px;color:var(--mute)}.doc sup{line-height:0}.doc .copy{color:var(--mute);font-size:14px;margin-top:26px}
+.po{display:none}
+@media(max-width:1000px){.cards{grid-template-columns:1fr 1fr}.withmock{grid-template-columns:1fr}.wrong ul{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.bar{padding:0 8px}.bar .home{font-size:14px;padding-left:4px}.bar button,.bar .nav{padding:10px 7px;font-size:13.5px}.wrap{padding-top:28px}.strip{grid-template-columns:1fr;border-top:0;border-left:3px solid var(--line);margin-left:6px}.strip a{padding:0 0 14px 18px}.strip a::before{top:4px;left:-8px}.cards,.under,.wrong ul{grid-template-columns:1fr}.two{grid-template-columns:1fr;gap:20px}.rail{display:flex;overflow-x:auto;padding:4px 0}.rail li{flex:none}.rail a{display:block;padding:0 18px 0 0}.rail a::before{display:block;margin-bottom:6px}.rail li:not(:last-child) a::after{left:11px;right:0;top:9px;bottom:auto;width:auto;height:2px}.tip{display:block}dialog{width:100vw}.dh{padding-left:16px}.doc{padding:20px 16px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:64px 1fr;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+@media(max-width:480px){.bar .w{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{@page{size:420mm 297mm;margin:7mm}
+:root,:root[data-theme]{color-scheme:light!important}html,body{background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-shadow:none!important}
+.bar,.drawer,dialog,.tools button,#home,#actor{display:none!important}#full,#full[hidden]{display:block!important;padding:0;zoom:var(--pz,.76);width:2000px}
+#full h1{font-size:30px}.fsub{font-size:16px;max-width:none}.tools{margin:6px 0}
+.sheet{display:grid;grid-template-columns:%%W%%px 1fr;gap:16px 22px}.scroller{overflow:visible!important;max-height:none!important;border:0!important}.grid{--z:1!important;zoom:1!important}.heads,.ln,.corner{position:relative!important;top:0!important}
+.keyonly *{opacity:1!important}.box.on{background:#fff}
+.under{display:contents}.wrong{grid-row:2;grid-column:1/-1}.wrong ul{grid-template-columns:repeat(6,1fr)}.wrong li{font-size:13.5px;line-height:1.35;padding:9px 11px}
+.side{grid-row:1;grid-column:2}.side table{font-size:13px}.side .stack thead{display:none}.side .stack tr{display:block;padding:7px 0;border-bottom:1px solid var(--line)}.side .stack td{display:block;border:0;padding:0}.side .stack td:first-child{font-weight:600}.side .notes{margin-top:26px}.side .notes ul{font-size:13px;padding-left:15px}.po{display:block}}
+.side{display:contents}
+@media print{.side{display:block}}
+</style></head><body>
+<header class="bar"><a class="home" href="#">Teslo × SpaceY</a><a class="nav" href="#full" id="nav-full">Full flow</a><button id="open-desc">Description</button><button id="open-ai">AI log</button><button id="theme" aria-label="Switch between light and dark">Dark</button></header>
+<main>
+<section id="home" class="wrap">
+<h1>Teslo acquires SpaceY: one tokenized share, from election to retirement</h1>
+<p class="terms">Each SpaceY share becomes 0.40 Teslo or $180 in cash. Cash is capped at 30% of shares, no choice means stock, and fractions are paid in cash.</p>
+<p class="tag">Assumption: the token is the share, on SpaceY’s register</p>
+<nav class="strip" aria-label="Timeline">%%STRIP%%</nav>
+<h2 class="sub">Follow one actor</h2>
+<nav class="cards" aria-label="Actors">%%CARDS%%</nav>
+<a class="cta" href="#full">See the full flow</a>
+<footer>Teslo, SpaceY and the deal are fictional. Public information only. Token roles come from Securitize’s public <a href="https://github.com/securitize-io/dstoken" target="_blank" rel="noopener">DSToken code</a>.</footer>
+</section>
+<section id="full" hidden>
+<h1>Teslo acquires SpaceY: from announcement to retired token</h1>
+<p class="fsub">One token is one SpaceY share on SpaceY’s own register, with Securitize as transfer agent (assumption). Each share gets 0.40 Teslo or $180 in cash; cash is capped at 30%; no choice means stock; fractions are paid in cash.</p>
+<div class="tools"><button id="keyonly" aria-pressed="false">Key path only</button><button id="zoom" aria-pressed="false">Zoom in</button><span class="leg"><b>★ Pink</b> is the holder’s main route. Dashed vertical lines mark the noon cutoff on Day 30 and the 4 pm pause on Day 35.</span><span class="tip">On a small screen it is easier to <a href="#investor/1">follow one actor</a>.</span></div>
+<div class="sheet"><div class="scroller" id="scroller">%%GRID%%</div>
+<div class="under"><div class="wrong"><h2>If it goes wrong</h2><ul>%%WRONG%%</ul></div>
+<div class="side"><div><h2>When each venue stops</h2><table class="stack"><thead><tr><th>Venue</th><th>Stops</th><th>Who</th><th>How</th></tr></thead><tbody>%%PAUSES%%</tbody></table></div>
+<div class="notes"><h2>The math, per verified investor</h2><ul>
+<li>p = min(1, 0.30 × S ÷ C). S is all SpaceY shares, C is all cash-elected shares, tokenized or not.</li>
+<li>For n cash tokens and m others, with all wallets added together: cash = $180 × p × n, rounded down to the cent. Teslo = 0.40 × ((1 − p) × n + m), rounded down to whole tokens.</li>
+<li>The fraction left over is paid in cash at Teslo’s average price (VWAP) over the 5 trading days ending on Day 35.</li>
+<li>100 tokens, all cash, p = 0.60: $10,800 plus 16 Teslo. 7 tokens, stock: 2 Teslo plus cash for 0.8.</li>
+<li>Roles in <a href="https://github.com/securitize-io/dstoken" target="_blank" rel="noopener">Securitize’s DSToken code</a>: the issuer mints; the transfer agent locks, seizes and pauses; either can burn; only master unpauses and sets the mint cap.</li>
+</ul></div></div></div></div>
+</section>
+<section id="actor" hidden><nav class="tabs" id="tabs" aria-label="Actors"></nav><svg class="mini" id="mini" role="img" aria-label="Position in the full flow. Click to jump."></svg><div class="two"><ol class="rail" id="rail"></ol><div class="step" id="step" aria-live="polite"></div></div></section>
+</main>
+<aside class="drawer" id="drawer" aria-label="Step details" tabindex="-1" hidden></aside>
+<dialog id="docs" aria-label="Documents"><div class="dh"><div class="seg"><button data-doc="description">Description</button><button data-doc="ailog">AI log</button></div><a id="orig" target="_blank" rel="noopener">Open original</a><button class="x" id="docx" aria-label="Close">×</button></div>
+<article class="doc" id="doc-description">%%DESC%%<p class="copy">Copy of the document as of %%COPY%%.</p></article><article class="doc" id="doc-ailog">%%AILOG%%<p class="copy">Copy of the document as of %%COPY%%.</p></article></dialog>
+%%MOCKS%%
+<script type="application/json" id="data">%%DATA%%</script>
+<script>
+{
+const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),root=document.documentElement;
+const box=Object.fromEntries(D.boxes.map(b=>[b.id,b])),lane=Object.fromEntries(D.lanes.map(l=>[l.id,l]));
+const steps=l=>D.boxes.filter(b=>b.lane===l),link=b=>`#${b.lane}/${steps(b.lane).indexOf(b)+1}`;
+const ORIG={description:'https://claude.ai/artifact/Cgan6mfbvq7KTNysek4BaK',ailog:'https://claude.ai/artifact/Lw5YSdtoeYtkrXPE2ssL34'};
+let who=0,zoomed=false,last=null,cur=null;
+const ins=b=>D.arrows.flatMap(a=>a.to.includes(b.id)?a.frm.map(f=>[box[f],a]):[]),outs=b=>D.arrows.flatMap(a=>a.frm.includes(b.id)?a.to.map(t=>[box[t],a]):[]);
+const hands=(b,href)=>{const f=(l,arrow,w)=>l.map(([o,a])=>`<a class="${a.key?'k':''}" href="${href(o)}">${arrow} ${w} ${lane[o.lane].name}: ${a.label}</a>`).join('');const i=ins(b),o=outs(b);
+ return i.length+o.length?`<h3>Handoffs</h3><div class="hand">${f(i,'←','from')}${f(o,'→','to')}</div>`:''};
+const why=b=>`<h3>Why it works this way</h3><p class="why">${b.why}${b.ref?` <button class="more" data-ref="${b.ref}">Read more</button>`:''}</p>`;
+const chip=b=>`<p class="chip">${b.time} · ${D.cols[b.c].phase}${b.key?' · <b>★ Key path</b>':''}</p>`;
+
+function fit(){const w=$('scroller').clientWidth;if(!w)return;const f=Math.min(1.15,w/D.W),small=innerWidth<900,on=zoomed||small;
+ $('scroller').classList.toggle('zoomed',on);$('grid').style.setProperty('--z',on?(small?1:Math.max(1,f*1.35)):f);$('zoom').textContent=zoomed?'Fit to width':'Zoom in';$('zoom').setAttribute('aria-pressed',zoomed);$('zoom').hidden=small}
+function closeDrawer(back){$('drawer').hidden=true;document.body.classList.remove('dopen');document.querySelectorAll('.box.on').forEach(b=>b.classList.remove('on'));if(!$('full').hidden)fit();if(back&&last){last.focus({preventScroll:true});history.replaceState(null,'','#full')}}
+function drawer(b){closeDrawer();const el=document.querySelector(`[data-id="${b.id}"]`);el.classList.add('on');last=el;
+ const t=b.full.length>1?`<p><b>Self-custody:</b> ${b.full[0]}</p><p style="margin-top:10px"><b>On a venue:</b> ${b.full[1]}</p>`:`<p>${b.full[0]}</p>`;
+ $('drawer').innerHTML=`<button class="x" id="dx" aria-label="Close">×</button>${chip(b)}<h2>${lane[b.lane].name}: ${b.label.toLowerCase()}</h2>${t}${hands(b,o=>'#full/'+o.id)}${why(b)}<a class="walk" href="${link(b)}">Walk this actor</a>`;
+ $('drawer').hidden=false;document.body.classList.add('dopen');fit();$('drawer').scrollTop=0;$('dx').onclick=()=>closeDrawer(true);$('drawer').focus({preventScroll:true});
+ const r=el.getBoundingClientRect();if(r.top<130||r.bottom>innerHeight||r.right>innerWidth-(zoomed?410:0)||r.left<0)el.scrollIntoView({block:'center',inline:'center'})}
+
+function walk(l,n){const S=steps(l),b=S[n-1];cur=[l,n];const i=D.lanes.findIndex(x=>x.id===l);
+ $('tabs').innerHTML=D.lanes.map(x=>{const s=steps(x.id);let k=0;s.forEach((q,j)=>{if(q.c<=b.c)k=j});return `<a href="#${x.id}/${k+1}"${x.id===l?' aria-current="true"':''}>${x.name}</a>`}).join('');
+ $('tabs').querySelector('[aria-current]').scrollIntoView({block:'nearest',inline:'nearest'});
+ const row=S[0],m=$('mini');m.setAttribute('viewBox',`132 60 ${D.W-132} ${D.H-60}`);m.setAttribute('preserveAspectRatio','none');
+ m.innerHTML=`<rect class="hl" x="132" y="${row.y-15}" width="${D.W-132}" height="${row.h+30}"/>`+D.boxes.map(q=>`<rect class="${q===b?'c':q.lane===l?'a':'r'}" x="${q.x}" y="${q.y+8}" width="${q.w}" height="${q.h-16}" rx="8"/>`).join('')+`<rect class="co" x="${b.x-12}" y="64" width="${b.w+24}" height="${D.H-70}"/>`;
+ $('rail').innerHTML=S.map((q,j)=>`<li><a class="${j<n-1?'done':''} ${q.key?'key':''}" href="#${l}/${j+1}"${q===b?' aria-current="step"':''}><span>${q.label}<small>${q.time.replace(' New York','')}</small></span></a></li>`).join('');
+ const nextLane=D.lanes[i+1],v=b.full.length>1?who:0;
+ const main=`${chip(b)}<h2>${b.label}</h2><p class="what">${b.full[v]}</p>${hands(b,link)}${why(b)}`;
+ $('step').innerHTML=(b.full.length>1?`<div class="seg" role="group" aria-label="Kind of holder"><button data-who="0" aria-pressed="${!who}">Self-custody</button><button data-who="1" aria-pressed="${!!who}">On a venue</button></div>`:'')
+ +(b.mock?`<div class="withmock"><div>${main}</div><div id="mock"></div></div>`:main)
+ +`<div class="go">${n>1?`<a href="#${l}/${n-1}">Back</a>`:''}${n<S.length?`<a class="n" href="#${l}/${n+1}">Next</a>`:`${nextLane?`<a class="n" href="#${nextLane.id}/1">Next actor: ${nextLane.name}</a>`:''}<a href="#full">See the full flow</a>`}<span>Step ${n} of ${S.length}</span></div>`;
+ if(b.mock)$('mock').append($('mock-'+b.mock).content.cloneNode(true))}
+
+function docs(d,ref){for(const k in ORIG){$('doc-'+k).hidden=k!==d;document.querySelector(`[data-doc=${k}]`).setAttribute('aria-pressed',k===d)}
+ $('orig').href=ORIG[d];if(!$('docs').open)$('docs').showModal();$('docs').scrollTop=0;if(ref){const h=$(d+'-'+ref);$('docs').scrollTop=h.offsetTop-76}}
+
+function route(){const [a,b]=location.hash.slice(1).split('/');const actor=lane[a];cur=null;closeDrawer();
+ $('home').hidden=a==='full'||!!actor;$('full').hidden=a!=='full';$('actor').hidden=!actor;
+ $('nav-full').toggleAttribute('aria-current',a==='full');
+ if(actor)walk(a,Math.min(Math.max(1,+b||1),steps(a).length));
+ if(a==='full'){fit();if(box[b])drawer(box[b]);else if(/^c\d$/.test(b||'')){scrollTo(0,0);const s=$('scroller'),h=$('col'+b[1]);if(h){s.scrollLeft=h.offsetLeft*(+getComputedStyle($('grid')).zoom||1)-150;h.animate([{background:'var(--soft)'},{background:'transparent'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:1800})}}}
+ if(route.view!==a&&!box[b])scrollTo(0,0);route.view=a}
+
+addEventListener('hashchange',route);addEventListener('resize',fit);
+document.addEventListener('click',e=>{const t=e.target.closest('button,a,svg');if(!t)return;
+ if(t.classList.contains('box'))location.hash==='#full/'+t.dataset.id?drawer(box[t.dataset.id]):location.hash='full/'+t.dataset.id;
+ else if(t.dataset.who){who=+t.dataset.who;walk(...cur);document.querySelector(`[data-who="${who}"]`).focus()}
+ else if(t.dataset.ref)docs('description',t.dataset.ref);
+ else if(t.dataset.doc)docs(t.dataset.doc);
+ else if(t.dataset.jump){e.preventDefault();$(t.dataset.jump).scrollIntoView({block:'center'})}
+ else if(t.id==='mini'){const r=t.getBoundingClientRect(),x=132+(e.clientX-r.left)/r.width*(D.W-132),y=60+(e.clientY-r.top)/r.height*(D.H-60);
+  const d=q=>Math.hypot(Math.max(q.x-x,0,x-q.x-q.w),Math.max(q.y-y,0,y-q.y-q.h));location.hash=link(D.boxes.reduce((p,q)=>d(q)<d(p)?q:p))}});
+$('open-desc').onclick=()=>docs('description');$('open-ai').onclick=()=>docs('ailog');$('docx').onclick=()=>$('docs').close();
+$('docs').addEventListener('click',e=>{if(e.target===$('docs'))$('docs').close()});
+$('keyonly').onclick=e=>{const on=$('grid').classList.toggle('keyonly');e.target.setAttribute('aria-pressed',on)};
+$('zoom').onclick=()=>{zoomed=!zoomed;fit()};
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,name=()=>$('theme').textContent=dark()?'Light':'Dark';
+try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch{}
+$('theme').onclick=()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch{}name()};name();
+document.addEventListener('keydown',e=>{if($('docs').open||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='Escape'&&!$('drawer').hidden)closeDrawer(true);
+ if(cur){const [l,n]=cur;if(e.key==='ArrowRight'&&n<steps(l).length)location.hash=`${l}/${n+1}`;if(e.key==='ArrowLeft'&&n>1)location.hash=`${l}/${n-1}`}});
+route();
+}
+</script></body></html>

@@ -1,0 +1,166 @@
+"""Builds index.html from data.py, page.html, mocks.html and the two documents. No dependencies."""
+import datetime, html, json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import data as D
+
+SRC = pathlib.Path(__file__).parent
+ROOT = SRC.parent
+e = html.escape
+
+# ---- geometry of the full view (px at 100%) ----
+LANE_W, HEAD_H, BOX_W, PAD = 132, 62, 172, 15
+GUT = [40, 48, 38, 36, 38, 52, 62, 50]          # gutter before each column, then the right margin
+ROW = [138, 92, 98, 92, 108, 72, 92, 92]        # box heights per lane
+colx, x = [], LANE_W
+for g in GUT[:-1]:
+    x += g; colx.append(x); x += BOX_W
+W = x + GUT[-1]
+laney, y = [], HEAD_H
+for h in ROW:
+    laney.append(y); y += h + 2 * PAD
+H = y
+LI = {l[0]: i for i, l in enumerate(D.LANES)}
+
+boxes = {}
+for b in D.BOXES:
+    i = LI[b["lane"]]
+    b["id"] = f'{b["lane"]}.{b["c"]}'
+    assert b["id"] not in boxes, b["id"]
+    b["x"], b["y"] = colx[b["c"]], laney[i] + PAD
+    b["w"], b["h"] = colx[b["c1"]] + BOX_W - colx[b["c"]], ROW[i]
+    b["time"] = b["time"] or D.COLS[b["c"]][0]
+    boxes[b["id"]] = b
+
+# ---- checks: every arrow has both ends, key path runs unbroken from election to payout ----
+for a in D.ARROWS:
+    for k in a["frm"] + a["to"]:
+        assert k in boxes, f"arrow {a['label']}: no box {k}"
+nxt = {}
+for a in D.ARROWS:
+    if a["key"]:
+        for f in a["frm"]:
+            nxt.setdefault(f, set()).update(a["to"])
+for f, t in D.LINKS:
+    nxt.setdefault(f, set()).add(t)
+seen, todo = set(), ["investor.2"]
+while todo:
+    k = todo.pop()
+    if k not in seen:
+        seen.add(k); todo += nxt.get(k, ())
+assert "investor.6" in seen, "key path broken"
+keyed = {k for k, b in boxes.items() if b["key"]}
+assert seen <= keyed, f"on key path but not marked: {seen - keyed}"
+assert keyed - seen <= {"agent.6", "teslo.6"}, keyed - seen   # the two confirmations join at the payout gate
+
+# ---- arrows ----
+def at_y(v):
+    i = int(v)
+    if v == i: return laney[i] + PAD + ROW[i] / 2           # middle of an (empty) lane
+    return laney[i + 1]                                      # gap between two lanes
+svg = []
+def path(d, key, head=True):
+    m = f' marker-end="url(#{"hk" if key else "h"})"' if head else ""
+    svg.append(f'<path class="{"ek" if key else "e"}" d="{d}"{m}/>')
+labels = []
+for a in D.ARROWS:
+    k = a["key"]
+    F, T = [boxes[i] for i in a["frm"]], [boxes[i] for i in a["to"]]
+    fy = lambda b: b["y"] + b["h"] * a["y"].get(b["id"], .5)
+    if a["side"] == "V":
+        f, t = F[0], T[0]
+        vx = f["x"] + 14 + a["dx"]
+        up = t["y"] < f["y"]
+        path(f'M{vx} {f["y"] if up else f["y"]+f["h"]}V{t["y"]+t["h"]+1 if up else t["y"]-1}', k)
+        lx, anchor = vx + 7, "start"
+    else:
+        R = a["side"] == "R"
+        edge = (lambda b: b["x"] + b["w"]) if R else (lambda b: b["x"])
+        tx = (max if R else min)(edge(b) for b in F + T) + (a["off"] if R else -a["off"])
+        tip = 1 if R else -1
+        if not a["tap"]:
+            ys = [fy(b) for b in F + T]
+            for b in F: path(f'M{edge(b)} {fy(b)}H{tx}', k, False)
+            path(f'M{tx} {min(ys)}V{max(ys)}', k, False)
+        for b in T: path(f'M{tx} {fy(b)}H{edge(b)+tip}', k)
+        lx, anchor = (tx - 6, "end") if R else (tx + 6, "start")
+    labels.append(f'<text class="al{" k" if k else ""}" x="{lx}" y="{at_y(a["at"])+4}" text-anchor="{anchor}">{e(a["label"])}</text>')
+for f, t in D.LINKS:
+    f, t = boxes[f], boxes[t]
+    yy = f["y"] + f["h"] * .55
+    path(f'M{f["x"]+f["w"]} {yy}H{t["x"]-1}', 1)
+marks = []
+for c, _ in ((3, "noon"), (5, "4 pm")):
+    mx = colx[c] - (GUT[c] / 2 if c == 3 else 14)
+    marks.append(f'<path class="mk" d="M{mx} {HEAD_H}V{H}"/>')
+arrows = (f'<svg class="wires" width="{W}" height="{H}" viewBox="0 0 {W} {H}" aria-hidden="true"><defs>'
+  '<marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="hf" d="M0 0L8 4L0 8z"/></marker>'
+  '<marker id="hk" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hkf" d="M0 0L8 4L0 8z"/></marker></defs>'
+  + "".join(marks) + "".join(svg) + "</svg>")
+# An arrow that passes behind the wide AMM box stays visible as a faint dashed line.
+sp, v = boxes["defi.2"], boxes["venues.3"]
+under = f'<path class="un" d="M{v["x"]+v["w"]+16} {sp["y"]}V{sp["y"]+sp["h"]}"/>'
+over = f'<svg class="wires top" width="{W}" height="{H}" viewBox="0 0 {W} {H}" aria-hidden="true">{under}{"".join(labels)}</svg>'
+
+# ---- full view ----
+heads = "".join(f'<div class="ch{" m" if c[2] else ""}" id="col{i}" style="left:{colx[i]-8}px;width:{BOX_W+16}px"><b>{e(c[0])}</b><span>{e(c[1])}</span></div>' for i, c in enumerate(D.COLS))
+lanes = "".join(f'<div class="lane" style="height:{ROW[i]+2*PAD}px"><a class="ln" href="#{l[0]}/1"><b>{e(l[1])}</b><span>{e(l[2])}</span></a></div>' for i, l in enumerate(D.LANES))
+def box_html(b):
+    s = [re.sub(r"(\d) pm|Day (\d+)", lambda m: m[0].replace(" ", "\u00a0"), t) for t in b["short"]]
+    body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody:</i> {e(s[0])}</span><span class="t v"><i>On a venue:</i> {e(s[1])}</span>'
+    star = '<span class="star" aria-label="Key path">★</span>' if b["key"] else ""
+    tm = f'<em>{e(b["time"])}</em>' if b["time"] != D.COLS[b["c"]][0] else ""
+    return f'<button class="box{" key" if b["key"] else ""}" data-id="{b["id"]}" style="left:{b["x"]}px;top:{b["y"]}px;width:{b["w"]}px;height:{b["h"]}px">{star}{tm}{body}</button>'
+grid = (f'<div class="grid" id="grid" style="width:{W}px;height:{H}px"><div class="heads" style="height:{HEAD_H}px"><div class="corner"></div>{heads}</div>{lanes}'
+        f'{arrows}{"".join(map(box_html, D.BOXES))}{over}</div>')
+wrong = "".join(f'<li><b>{e(a)}</b>{e(b)}</li>' for a, b in D.WRONG)
+pauses = "".join("<tr>" + "".join(f'<td data-l="{h}">{e(c)}</td>' for h, c in zip(("Venue", "Stops", "Who", "How"), r)) + "</tr>" for r in D.PAUSES)
+
+# ---- landing ----
+count = {l[0]: sum(b["lane"] == l[0] for b in D.BOXES) for l in D.LANES}
+strip = "".join(f'<a class="{"m" if c[2] else ""}" href="#full/c{i}"><b>{e(c[0].replace("New York","NY"))}</b><span>{e(c[1])}</span></a>' for i, c in enumerate(D.COLS))
+cards = "".join(f'<a class="card" href="#{l[0]}/1"><b>{e(l[1])}</b><span class="role">{e(l[2])}</span><span class="mom">{e(l[3])}</span><small>{count[l[0]]} step{"s" if count[l[0]]>1 else ""}</small></a>' for l in D.LANES)
+
+# ---- documents: small Markdown subset (headings, lists, bold, links, footnotes) ----
+def md(text, doc, anchors=None):
+    notes = dict(re.findall(r"^\[\^(\d+)\]:\s*(.+)$", text, re.M))
+    text = re.sub(r"^\[\^\d+\]:.*$", "", text, flags=re.M)
+    def inline(s):
+        s = re.sub(r"\\([\[\]\\|*_-])", r"\1", s)
+        s = e(s, quote=False)
+        s = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', s)
+        s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+        s = re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
+        return re.sub(r"\[\^(\d+)\]", rf'<sup id="{doc}-r\1"><a href="#" data-jump="{doc}-n\1">\1</a></sup>', s)
+    out, n = [], 0
+    for block in re.split(r"\n\s*\n", text.strip()):
+        block = block.strip()
+        if not block: continue
+        m = re.match(r"(#+)\s+(.*)", block)
+        if m:
+            a = f' id="{doc}-{anchors[n]}"' if anchors else ""
+            out.append(f'<h{2 if n == 0 else 3}{a}>{inline(m[2])}</h{2 if n == 0 else 3}>'); n += 1
+        elif re.match(r"[-*] ", block):
+            out.append("<ul>" + "".join(f"<li>{inline(i)}</li>" for i in re.split(r"\n[-*] ", block[2:])) + "</ul>")
+        else:
+            out.append(f"<p>{inline(block)}</p>")
+    if anchors: assert n == len(anchors), f"{doc}: {n} headings, expected {len(anchors)}"
+    if notes:
+        out.append('<ol class="fn">' + "".join(f'<li id="{doc}-n{k}">{inline(v)}</li>' for k, v in notes.items()) + "</ol>")
+    return "\n".join(out)
+desc = md((ROOT / "docs/description.md").read_text(), "description", ["model", "elect", "nochoice", "pause", "math", "pay", "questions"])
+ailog = md((ROOT / "docs/ai-log.md").read_text().replace("@Kishan S", "Kishan S"), "ailog")
+if "[LINK]" in ailog: print("WARNING: the AI log still has [LINK] placeholders")
+
+day = datetime.date.today()
+payload = json.dumps(dict(
+    lanes=[dict(id=l[0], name=l[1], role=l[2]) for l in D.LANES],
+    cols=[dict(day=c[0], phase=c[1]) for c in D.COLS],
+    boxes=[{k: b[k] for k in ("id", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
+    arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
+page = (SRC / "page.html").read_text()
+for k, v in dict(GRID=grid, WRONG=wrong, PAUSES=pauses, STRIP=strip, CARDS=cards, DESC=desc, AILOG=ailog, MOCKS=(SRC / "mocks.html").read_text(),
+                 DATA=payload, W=str(W), COPY=f"{day.day} {day:%B %Y}").items():
+    page = page.replace(f"%%{k}%%", v)
+assert "%%" not in page
+(ROOT / "index.html").write_text(page)
+print(f"index.html {len(page)//1024} KB · {len(boxes)} boxes · {len(D.ARROWS)} arrows · drawing {W}×{H}")
