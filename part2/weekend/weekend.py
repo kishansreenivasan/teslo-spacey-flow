@@ -421,11 +421,37 @@ DEFAULT_CONCLUSION = (
     "real prices came back on Sunday evening, so weekend trading there looks like small but genuine price discovery. "
     "The single stock, NVDA, partly snaps back (about a fifth of its weekend move). The data says nothing about who trades or how they fare.")
 CONCLUSION_HTML = (
-    "<p><strong>Mostly information, not noise.</strong> For the US 100 index, S&amp;P 500 and gold perps, the weekend move was "
-    "not undone when real prices came back on Sunday evening. Their slopes sit near 0, far from the −1 that noise would give.</p>"
+    "<p><strong>Mostly information, not noise.</strong> For the US 100 index, S&amp;P 500 and gold perps, the weekend move "
+    "was not undone when real prices came back on Sunday evening. Their scores sit near 0, far from the −1 that noise would give.</p>"
     "<p><strong>The single stock is noisier.</strong> NVDA gives back about a fifth of its weekend move in the first hour. "
-    "Single-stock perps are what the 29 Dec 2026 US court ruling halted on regulated venues; on-chain ones keep trading.</p>"
-    "<p class=\"muted\">Draft conclusion, to be edited. Small samples, one venue, one year. The data says nothing about who trades or how they fare.</p>")
+    "Single-stock perps are exactly what the court halted on US venues, so that is where I would look next, with more weekends.</p>"
+    "<p class=\"muted\">Small samples, one venue, one year. The data says nothing about who trades or how they fare.</p>")
+
+WHY_HTML = (
+    "<p>On 29 December 2026 a federal judge in New York, Lorna Schofield, halted the CFTC’s approval of single-stock "
+    "perpetual futures on Kalshi, Coinbase Derivatives and Bitnomial, partly over risks to retail traders.<sup>1</sup> "
+    "Perps on the same stocks keep trading on Hyperliquid, which the order does not reach, and they trade through the "
+    "weekend when the stock market is shut. That made me ask whether those weekend prices tell us anything, or are just noise.</p>")
+
+CHOICES_HTML = (
+    "<h2>The choices I made</h2><ul>"
+    "<li><strong>The test.</strong> I first compared the weekend move with the Friday-to-Monday move. I dropped it, "
+    "because the Monday move contains the weekend move, so the two correlate even if the weekend knows nothing. "
+    "I chose to ask whether the weekend move is undone once real prices return. Noise snaps back; information stays.</li>"
+    "<li><strong>When to check.</strong> I considered Monday’s open, but by then the futures have traded all Sunday night. "
+    "I chose the first hour after real pricing returns on Sunday evening, so little new news gets in. The cost is a short window.</li>"
+    "<li><strong>The weekend window.</strong> I start it when outside pricing stops on Friday (17:00 ET for indices and "
+    "gold, 20:00 ET for NVDA), not at the 16:00 stock close, so futures and after-hours trading do not leak in. "
+    "Starting at 16:00 gives the same picture.</li>"
+    "<li><strong>Perps, not tokenized shares.</strong> These are synthetic RWA perps, the category Dune and DefiLlama "
+    "track as RWA.<sup>2,3</sup> They give price exposure to stocks and gold, not ownership. I chose them because they "
+    "trade all weekend with real depth, and because they are what the ruling is about.</li>"
+    "<li><strong>The data.</strong> I used Hyperliquid’s public endpoint, which serves its chain’s trades as hourly "
+    "candles, instead of running my own node. It is free and needs no key. The cost is that it keeps only the latest "
+    "5,000 candles, so the sample is about a year.</li>"
+    "<li><strong>What I left out.</strong> Who trades and whether they lose money, which is the court’s real concern. "
+    "A comparison with the CME futures print, which is off chain. And tokenized shares, which trade too thinly at weekends to test.</li>"
+    "</ul>")
 
 
 def dotwhisker_svg(items):
@@ -516,21 +542,23 @@ a{{color:var(--series-1)}} .grid{{stroke:var(--grid);stroke-width:1}} .ref{{stro
 td,th{{border-bottom:1px solid var(--grid);padding:5px 7px;text-align:left;vertical-align:top}} th{{font-weight:600}}
 details{{border-top:1px solid var(--grid);padding:12px 0}} summary{{cursor:pointer;font-weight:600}}
 @media (max-width:600px){{h1{{font-size:24px}} .viz-root{{padding:20px 14px 48px;font-size:15px}}}}
+.src{{font-size:14px;color:var(--text-secondary)}} sup{{font-size:11px}}
 footer{{margin-top:40px;color:var(--text-secondary);font-size:14px}}
 </style></head><body><main class="viz-root">
 <h1>Weekend stock perps: price discovery or noise?</h1>
-<p class="sub">trade.xyz perps on Hyperliquid keep trading while US markets are closed. When real-market prices come back
-on Sunday evening, does the weekend move get undone, or does it stick? On-chain data, {esc(meta['period'])}.</p>
+<p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}. Data from Hyperliquid's public chain endpoint.</p>
+{WHY_HTML}
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
 <div class="tile"><b>{len(results)}</b><span>markets: two indices, gold, one stock</span></div>
 <div class="tile"><b>{total_weekends}</b><span>market-weekends analysed</span></div>
 <div class="tile"><b>0</b><span>weekends that hit the price cap</span></div>
 </div>
-<h2>The test: is the weekend move undone at the reopen?</h2>
-<p class="muted">A dot at −1 means the first hour after reopen wipes out the weekend move: noise. A dot at 0 means the
-weekend move stays: information. Hover a row for the numbers.</p>
+<h2>The result: is the weekend move undone at the reopen?</h2>
+<p class="muted">Each market gets one score: how much of the weekend move the first hour after reopen takes back.
+−1 means all of it (noise). 0 means none (information). Hover a row for the numbers.</p>
 {dotwhisker_svg(items)}
+{CHOICES_HTML}
 <h2>Every weekend</h2>
 <p class="muted">Each dot is one weekend: x = perp move while only the perp trades, y = move in the first hour after real
 prices return. Noise would line dots up along the −1 diagonal; information leaves a flat cloud around 0. Hollow dots are long weekends.</p>
@@ -568,7 +596,7 @@ an independent re-run reproduced every number. Every price below lists the UTC e
 <details><summary>Every weekend as a table</summary><div class="scroll">
 <table><tr><th>Market</th><th>Last session</th><th>Next session (* long)</th><th>End of ext. pricing</th><th>Pre-reopen</th><th>Reopen + 1 h</th><th>Weekend move</th><th>Reopen jump</th><th>interval</th></tr>
 {''.join(trows)}</table></div></details>
-<details><summary>Sources</summary><ul>{sources}</ul></details>
+<h2>Sources</h2><ol class="src">{sources}</ol>
 <footer>Code, raw data and run instructions: <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
 </main></body></html>"""
 
@@ -577,12 +605,14 @@ REPO_URL = "https://github.com/kishansreenivasan/teslo-spacey-flow/tree/main/par
 
 
 SOURCES = [
-    ("Hyperliquid API docs: info endpoint (candleSnapshot, HIP-3 naming)", "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"),
-    ("trade.xyz docs (oracle, sessions, discovery bounds)", "https://docs.trade.xyz/llms-full.txt"),
-    ("trade.xyz discovery bounds", "https://docs.trade.xyz/xyz-perps-specification/overview/discovery-bounds"),
-    ("trade.xyz oracle time constant changelog", "https://docs.trade.xyz/changelog/oracle-time-constant-update"),
-    ("NYSE 2026-2028 holiday and early-close calendar", "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"),
-    ("Court halts CFTC approval of single-stock perps, 29 Dec 2026 (crypto.news)", "https://crypto.news/single-stock-perpetuals-cftc-approval-halted"),
+    ("Single-stock perpetuals face US court halt on 3 exchanges, crypto.news, 29 Dec 2026", "https://crypto.news/single-stock-perpetuals-cftc-approval-halted"),
+    ("Dune, RWA dataset, which includes Hyperliquid synthetic RWA perps, accessed 29 Dec 2026", "https://dune.com/docs/data-catalog/curated/rwa/overview.md"),
+    ("DefiLlama, RWA platform: trade.xyz, accessed 29 Dec 2026", "https://defillama.com/rwa/platform/trade-xyz"),
+    ("Hyperliquid, API docs: info endpoint (candleSnapshot)", "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"),
+    ("trade.xyz, docs (oracle, trading sessions, discovery bounds)", "https://docs.trade.xyz/llms-full.txt"),
+    ("trade.xyz, discovery bounds", "https://docs.trade.xyz/xyz-perps-specification/overview/discovery-bounds"),
+    ("trade.xyz, oracle time constant changelog", "https://docs.trade.xyz/changelog/oracle-time-constant-update"),
+    ("NYSE Group, 2026, 2027 and 2028 holiday and early-closing calendar", "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"),
 ]
 
 

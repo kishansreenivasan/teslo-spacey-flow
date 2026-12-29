@@ -1,23 +1,23 @@
 # Weekend stock perps: price discovery or noise?
 
-**Question.** trade.xyz perps on Hyperliquid keep trading while US markets are closed. When real-market
-pricing returns on Sunday evening, is the weekend move undone (noise) or does it stick (information)?
+## Why I asked this
 
-**Why now.** On 29 Dec 2026 a US federal court halted the CFTC's approval of single-stock perpetual
-futures on three US venues, citing in part risks to retail traders
-([crypto.news](https://crypto.news/single-stock-perpetuals-cftc-approval-halted)). Offshore on-chain venues
-such as trade.xyz are not covered and keep trading. Whether their round-the-clock prices carry information
-is a fair question to ask. This study cannot say anything about who trades or how they fare.
+On 29 December 2026 a federal judge in New York, Lorna Schofield, halted the CFTC's approval of single-stock perpetual futures on Kalshi, Coinbase Derivatives and Bitnomial, partly over risks to retail traders.[^1] Perps on the same stocks keep trading on Hyperliquid, which the order does not reach, and they trade through the weekend when the stock market is shut. That made me ask whether those weekend prices tell us anything, or are just noise.
 
-## Conclusion (draft, to be edited)
+## What I found
 
-On trade.xyz's index and gold perps, the weekend price was not undone when real-market pricing came back:
-the slope of the first-hour reopen jump on the weekend move is close to 0 (XYZ100 −0.08, SP500 −0.08,
-GOLD 0.06), and full reversal (−1) is far outside every 95% interval. For these markets weekend trading looks
-like small but genuine price discovery rather than noise. The single-stock case, NVDA, partly reverses
-(−0.22, interval −0.46 to −0.05), and that is the kind of contract the court ruling is about.
+For the US 100 index, S&P 500 and gold perps on trade.xyz, the weekend move was not undone when real prices came back on Sunday evening. Their scores sit near 0 (−0.08, −0.08 and 0.06), far from the −1 that noise would give. So weekend trading there looks like small but genuine price discovery. The single stock, NVDA, gives back about a fifth of its weekend move in the first hour (−0.22). Single-stock perps are exactly what the court halted on US venues, so that is where I would look next, with more weekends. The data says nothing about who trades or how they fare.
 
-## Main result: the reopen test
+## The choices I made
+
+- **The test.** I first compared the weekend move with the Friday-to-Monday move. I dropped it, because the Monday move contains the weekend move, so the two correlate even if the weekend knows nothing. I chose to ask whether the weekend move is undone once real prices return. Noise snaps back; information stays.
+- **When to check.** I considered Monday's open, but by then the futures have traded all Sunday night. I chose the first hour after real pricing returns on Sunday evening, so little new news gets in. The cost is a short window.
+- **The weekend window.** I start it when outside pricing stops on Friday (17:00 ET for indices and gold, 20:00 ET for NVDA), not at the 16:00 stock close, so futures and after-hours trading do not leak in. Starting at 16:00 gives the same picture.
+- **Perps, not tokenized shares.** These are synthetic RWA perps, the category Dune and DefiLlama track as RWA.[^2] They give price exposure to stocks and gold, not ownership. I chose them because they trade all weekend with real depth, and because they are what the ruling is about.
+- **The data.** I used Hyperliquid's public endpoint, which serves its chain's trades as hourly candles, instead of running my own node. It is free and needs no key. The cost is that it keeps only the latest 5,000 candles, so the sample is about a year.
+- **What I left out.** Who trades and whether they lose money, which is the court's real concern. A comparison with the CME futures print, which is off chain. And tokenized shares, which trade too thinly at weekends to test.
+
+## The result: the reopen test
 
 Weekend move W = perp move from the end of external pricing on Friday (17:00 ET for indices and gold,
 20:00 ET for NVDA) to the last trade before external pricing resumes. Reopen jump = perp move in the first
@@ -37,9 +37,9 @@ undo it (slope −1). If W is information, the jump is unrelated to it (slope 0)
   was NVDA at 3.7%. No weekend came within 90% of trade.xyz's price cap, so the cap did not shape the result.
 - 30 Apr 2026 is when trade.xyz's weekend oracle switched to a 30-minute average of its own order book.
 
-## Why the first reading was wrong
+## Why correlation and hit rate are not the evidence
 
-An earlier draft read the correlation between W and the Friday-to-Monday move T (0.43 to 0.65) and the
+My first draft read the correlation between W and the Friday-to-Monday move T (0.43 to 0.65) and the
 sign hit rate (59 to 68%) as "a weak but real hint". That was a mistake. T contains W, so the two correlate
 even if the weekend knows nothing extra.
 
@@ -83,3 +83,7 @@ Only NVDA beats chance, and its Friday-close weekend window includes four hours 
 - One outlier to verify: Monday 23 Nov 2026, the perps rose sharply after the reopen (NVDA +33.6% Friday
   to Monday 11:00 ET, XYZ100 +6.8%). It does not change the main reopen test, which ends an hour after the
   Sunday reopen, but it dominates the Friday-to-Monday chart for NVDA. Check it against the trade.xyz chart.
+
+[^1]: "Single-Stock Perpetuals Face US Court Halt on 3 Exchanges," *crypto.news*, December 29, 2026.
+
+[^2]: Dune, "RWA" data catalog, accessed December 29, 2026; DefiLlama, "trade.xyz," RWA platform page, accessed December 29, 2026.
