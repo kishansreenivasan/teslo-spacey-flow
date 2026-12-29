@@ -1,14 +1,14 @@
 """Single source for every view of the flow. Change a word here, then run: python3 src/build.py"""
 
 LANES = [  # id, name, role line, decisive moment, short name
+ ("teslo","Teslo","Acquirer","Confirms the shares and funds the cash on Day 36"),
+ ("agent","Exchange agent","Teslo’s agent for the whole deal","Publishes the final proration on Day 33"),
+ ("stablecoin","Stablecoin issuer","Mints the cash leg","Mints the stablecoin on Day 36"),
+ ("securitize","Securitize","Issuer agent and transfer agent","Reconciles every record, then pays"),
+ ("token","Token contracts","SpaceY and Teslo tokens (DSToken)","Pause on Day 35; mint, then burn, on Day 36"),
  ("investor","Investor","Self-custody holder or venue customer","Elects cash for n, stock for m by noon on Day 30"),
  ("venues","Venues","Securitize Markets and the crypto exchange","Halt their books at 4 pm on Day 35"),
  ("defi","DeFi contracts","Lending pool, liquidity pool (AMM), bridge","Lending pool empty by Day 10; AMM’s SpaceY seized on Day 36"),
- ("token","Token contracts","SpaceY and Teslo tokens (DSToken)","Pause on Day 35; mint, then burn, on Day 36"),
- ("securitize","Securitize","Issuer agent and transfer agent","Reconciles every record, then pays"),
- ("stablecoin","Stablecoin issuer","Mints the cash leg","Mints the stablecoin on Day 36"),
- ("agent","Exchange agent","Teslo’s agent for the whole deal","Publishes the final proration on Day 33"),
- ("teslo","Teslo","Acquirer","Confirms the shares and funds the cash on Day 36"),
 ]
 
 COLS = [  # day, phase, marked moment?
@@ -21,7 +21,21 @@ COLS = [  # day, phase, marked moment?
  ("Day 36","Payout and retirement",1),
 ]
 
-# Headings in docs/description.md that "Read more" can open.
+# The main route, numbered on the diagram. The first box of each step is where "next step" goes.
+STEPS = [
+ ("Teslo announces", "teslo.0"),
+ ("Securitize sends the notice", "securitize.0 investor.0"),
+ ("Investor elects", "investor.2"),
+ ("Tokens lock", "securitize.2 token.2"),
+ ("Cutoff and file", "securitize.3 agent.3"),
+ ("Final proration", "agent.4 securitize.4"),
+ ("Pause and snapshot", "securitize.5 token.5"),
+ ("Teslo and the exchange agent confirm", "teslo.6 agent.6"),
+ ("Mint, then burn", "securitize.6 token.6"),
+ ("Investor is paid", "investor.6"),
+]
+
+# Headings in docs/description.md that "See the decision" can open.
 ELECT, NOCHOICE, PAUSE, MATH, PAY, MODEL = "elect","nochoice","pause","math","pay","model"
 
 def B(lane, c, label, short, full, why, ref=None, key=0, c1=None, time=None, mock=None):
@@ -35,7 +49,7 @@ BOXES = [
  B("investor",0,"Notice",["Gets the deal notice by portal, email, onchain","Same notice from the venue"],
    ["You get the deal notice and timeline in the Securitize portal, by email and as an onchain event. If you borrowed against SpaceY tokens, it warns you to repay by Day 10.",
     "Your venue sends you the same notice and timeline."],
-   "Borrowers get ten days’ warning because a loan still open on Day 10 can be liquidated, with a penalty.",NOCHOICE,mock="notice"),
+   "Borrowers get ten days’ warning because a loan still open on Day 10 can be liquidated, with a penalty.",NOCHOICE,key=1,mock="notice"),
  B("investor",1,"Plan exits",["Repays loans, unwraps bridged tokens","No action needed"],
    ["Borrowers repay and withdraw their tokens from the lending pool. Holders of bridged tokens unwrap them. Liquidity providers who want cash plan to withdraw by noon on Day 30.",
     "Nothing to do yet. Tokens held at a venue are not in a pool."],
@@ -111,7 +125,7 @@ BOXES = [
  # ---------------------------------------------------------------- Securitize
  B("securitize",0,"Publish notice",["Publish notice with the cutoff in UTC; ask lender to freeze"],
    ["Securitize publishes the notice, with the cutoff as a UTC timestamp, and asks the lending protocol to freeze new deposits and borrows."],
-   "The token is the share itself, on SpaceY’s register with Securitize as transfer agent. That is why Securitize runs the notice, the locks and the payout.",MODEL),
+   "The token is the share itself, on SpaceY’s register with Securitize as transfer agent. That is why Securitize runs the notice, the locks and the payout.",MODEL,key=1),
  B("securitize",1,"Fallback limits",["If the protocol will not act: pool to withdrawals only"],
    ["If the lending protocol will not act by Day 10, Securitize sets the pool to withdrawals only, so tokens can leave but not enter. It sets the bridge the same way."],
    "This fallback does not depend on lending governance, and it avoids seizing collateral.",NOCHOICE),
@@ -150,7 +164,7 @@ BOXES = [
  # ---------------------------------------------------------------- Teslo
  B("teslo",0,"Announce deal",["Announce terms: 0.40 Teslo or $180, 30% cash cap"],
    ["Teslo announces the deal: 0.40 Teslo shares or $180 in cash for each SpaceY share, with cash capped at 30% of SpaceY shares. No choice means stock."],
-   "These terms come from the brief. Everything else in the flow follows from them."),
+   "These terms come from the brief. Everything else in the flow follows from them.",key=1),
  B("teslo",5,"Close deal",["Close the deal; SpaceY is delisted"],
    ["Teslo closes the deal. SpaceY shares stop trading and are delisted."],
    "The brief sets Day 35 but no time, so the flow uses 4 pm New York time, when the US market closes.",PAUSE),
@@ -160,30 +174,32 @@ BOXES = [
 ]
 
 # from, to (lane.column), label, key path?, then drawing hints:
-# side V = straight up/down, L/R = runs in the gutter left/right of the column.
+# side V = straight up/down, L/R = runs in the gutter left/right of the column, U = under the lane, past one step.
 # at = where the label sits: 1.5 is the gap under lane 1, 5 is the middle of lane 5.
 def A(frm, to, label, side, at, key=0, off=16, y=None, tap=0, dx=0, short=None):
     return dict(frm=frm.split(), to=to.split(), label=label, side=side, at=at, key=key, off=off, y=y or {}, tap=tap, dx=dx, short=short)
 
 ARROWS = [
- A("teslo.0","securitize.0","deal terms","R",5.5,off=18,y={"securitize.0":.78}),
- A("securitize.0","venues.0 investor.0","notice","R",2.5,off=18,y={"securitize.0":.25}),
- A("securitize.0","defi.0","freeze request","V",3),
- A("investor.2","securitize.2","signed election","L",1.5,key=1,off=16),
+ A("teslo.0","securitize.0","deal terms","V",1,key=1),
+ A("securitize.0","investor.0","notice","V",4,key=1),
+ A("securitize.0","venues.0","notice","R",4,off=18),
+ A("securitize.0","defi.0","freeze request","L",6.5,off=18),
+ A("investor.0","investor.2","reads the terms","U",5.5,key=1),
+ A("investor.2","securitize.2","signed election","L",4.5,key=1,off=16),
  A("securitize.2","token.2","place lock","V",3.5,key=1),
- A("investor.2","venues.2","election","V",.5),
- A("venues.3","agent.3","totals by 5 pm","R",1.5,off=16,y={"agent.3":.25}),
- A("securitize.3","agent.3","file by 5 pm","V",5,key=1),
- A("agent.4","securitize.4","final p, Day 33","V",5,key=1),
- A("agent.4","venues.4","final p","R",1.5,off=13,y={"agent.4":.3}),
- A("venues.5","securitize.5","halted, ledger","R",1.5,off=16,y={"securitize.5":.2}),
+ A("investor.2","venues.2","election","V",5.5,dx=84),
+ A("venues.3","agent.3","totals by 5 pm","R",5.5,off=16,y={"agent.3":.25}),
+ A("securitize.3","agent.3","file by 5 pm","V",2,key=1),
+ A("agent.4","securitize.4","final p, Day 33","V",2,key=1),
+ A("agent.4","venues.4","final p","R",5.5,off=13),
+ A("venues.5","securitize.5","halted, ledger","R",5.5,off=16,y={"securitize.5":.2}),
  A("securitize.5","token.5","pause","V",3.5,key=1),
- A("agent.6 teslo.6","securitize.6","gate passed","L",5.5,key=1,off=18,y={"securitize.6":.82}),
- A("teslo.6","stablecoin.6","cash","R",6.5,off=20),
- A("stablecoin.6","securitize.6","stablecoin","V",4.5),
+ A("teslo.6 agent.6","securitize.6","confirmed","L",.5,key=1,off=18,y={"securitize.6":.25}),
+ A("teslo.6","stablecoin.6","cash","R",.5,off=20),
+ A("stablecoin.6","securitize.6","stablecoin","V",2.5),
  A("securitize.6","token.6","mint, then burn","V",3.5,key=1),
- A("token.6 securitize.6","investor.6","Teslo + stablecoin","R",.5,key=1,off=20),
- A("token.6 securitize.6","venues.6","omnibus payout","R",1.5,off=20,tap=1),
+ A("token.6 securitize.6","investor.6","Teslo + stablecoin","R",4.5,key=1,off=20),
+ A("token.6 securitize.6","venues.6","omnibus payout","R",5.5,off=20,tap=1),
 ]
 # Key-path links between two steps of the same lane.
 LINKS = [("securitize.2","securitize.3"),("agent.3","agent.4"),("securitize.4","securitize.5"),("securitize.5","securitize.6")]

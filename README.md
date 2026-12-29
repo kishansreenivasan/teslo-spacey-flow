@@ -10,7 +10,7 @@ The page has a full view with one lane per actor, a step-by-step walk for each a
 ## Change it
 
 1. Edit the flow in `src/data.py`, or the documents in `docs/`.
-2. Run `python3 src/build.py` (Python 3.9 or later, nothing to install). It rewrites `index.html` and stops if an arrow has a missing end or the holder's path is broken.
+2. Run `python3 src/build.py` (Python 3.9 or later, nothing to install). It rewrites `index.html` and stops if an arrow has a missing end or the main route is broken.
 3. For the PDF, open the full flow in Chrome and print to PDF.
 
 Token roles come from Securitize's public [DSToken code](https://github.com/securitize-io/dstoken). Other sources are in the description's footnotes.

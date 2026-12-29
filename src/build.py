@@ -10,7 +10,7 @@ e = html.escape
 # ---- geometry of the full view (px at 100%) ----
 LANE_W, HEAD_H, BOX_W, PAD = 132, 62, 172, 15
 GUT = [40, 48, 38, 36, 38, 52, 62, 50]          # gutter before each column, then the right margin
-ROW = [138, 92, 98, 92, 108, 72, 92, 92]        # box heights per lane
+ROW = [92, 92, 72, 108, 92, 138, 92, 98]        # box heights per lane
 colx, x = [], LANE_W
 for g in GUT[:-1]:
     x += g; colx.append(x); x += BOX_W
@@ -31,7 +31,9 @@ for b in D.BOXES:
     b["time"] = b["time"] or D.COLS[b["c"]][0]
     boxes[b["id"]] = b
 
-# ---- checks: every arrow has both ends, key path runs unbroken from election to payout ----
+for n, (name, ids) in enumerate(D.STEPS, 1):
+    for k in ids.split(): boxes[k]["step"] = n
+# ---- checks: every arrow has both ends, key path runs unbroken from announcement to payout ----
 for a in D.ARROWS:
     for k in a["frm"] + a["to"]:
         assert k in boxes, f"arrow {a['label']}: no box {k}"
@@ -42,7 +44,7 @@ for a in D.ARROWS:
             nxt.setdefault(f, set()).update(a["to"])
 for f, t in D.LINKS:
     nxt.setdefault(f, set()).add(t)
-seen, todo = set(), ["investor.2"]
+seen, todo = set(), ["teslo.0"]
 while todo:
     k = todo.pop()
     if k not in seen:
@@ -50,6 +52,7 @@ while todo:
 assert "investor.6" in seen, "key path broken"
 keyed = {k for k, b in boxes.items() if b["key"]}
 assert seen <= keyed, f"on key path but not marked: {seen - keyed}"
+assert {k for k, b in boxes.items() if "step" in b} == keyed, "numbered steps and key boxes differ"
 assert keyed - seen <= {"agent.6", "teslo.6"}, keyed - seen   # the two confirmations join at the payout gate
 
 # ---- arrows ----
@@ -72,6 +75,11 @@ for a in D.ARROWS:
         up = t["y"] < f["y"]
         path(f'M{vx} {f["y"] if up else f["y"]+f["h"]}V{t["y"]+t["h"]+1 if up else t["y"]-1}', k)
         lx, anchor = vx + 7, "start"
+    elif a["side"] == "U":
+        f, t = F[0], T[0]
+        gy, sx, ex = at_y(a["at"]), f["x"] + 40, t["x"] + 40
+        path(f'M{sx} {f["y"]+f["h"]}V{gy}H{ex}V{t["y"]+t["h"]+1}', k)
+        lx, anchor = (f["x"] + f["w"] + t["x"]) / 2, "middle"
     else:
         R = a["side"] == "R"
         edge = (lambda b: b["x"] + b["w"]) if R else (lambda b: b["x"])
@@ -81,9 +89,12 @@ for a in D.ARROWS:
             ys = [fy(b) for b in F + T]
             for b in F: path(f'M{edge(b)} {fy(b)}H{tx}', k, False)
             path(f'M{tx} {min(ys)}V{max(ys)}', k, False)
+        else:                                   # branches off the arrow into the investor box
+            v = boxes["investor.6"]
+            path(f'M{tx} {v["y"]+v["h"]/2}V{fy(T[0])}', k, False)
         for b in T: path(f'M{tx} {fy(b)}H{edge(b)+tip}', k)
         lx, anchor = (tx - 6, "end") if R else (tx + 6, "start")
-    labels.append(f'<text class="al{" k" if k else ""}" x="{lx}" y="{at_y(a["at"])+4}" text-anchor="{anchor}">{e(a["label"])}</text>')
+    labels.append(f'<text class="al{" k" if k else ""}" x="{lx}" y="{at_y(a["at"])+(-4 if a["side"] == "U" else 4)}" text-anchor="{anchor}">{e(a["label"])}</text>')
 for f, t in D.LINKS:
     f, t = boxes[f], boxes[t]
     yy = f["y"] + f["h"] * .55
@@ -96,10 +107,7 @@ arrows = (f'<svg class="wires" width="{W}" height="{H}" viewBox="0 0 {W} {H}" ar
   '<marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="hf" d="M0 0L8 4L0 8z"/></marker>'
   '<marker id="hk" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hkf" d="M0 0L8 4L0 8z"/></marker></defs>'
   + "".join(marks) + "".join(svg) + "</svg>")
-# An arrow that passes behind the wide AMM box stays visible as a faint dashed line.
-sp, v = boxes["defi.2"], boxes["venues.3"]
-under = f'<path class="un" d="M{v["x"]+v["w"]+16} {sp["y"]}V{sp["y"]+sp["h"]}"/>'
-over = f'<svg class="wires top" width="{W}" height="{H}" viewBox="0 0 {W} {H}" aria-hidden="true">{under}{"".join(labels)}</svg>'
+over = f'<svg class="wires top" width="{W}" height="{H}" viewBox="0 0 {W} {H}" aria-hidden="true">{"".join(labels)}</svg>'
 
 # ---- full view ----
 heads = "".join(f'<div class="ch{" m" if c[2] else ""}" id="col{i}" style="left:{colx[i]-8}px;width:{BOX_W+16}px"><b>{e(c[0])}</b><span>{e(c[1])}</span></div>' for i, c in enumerate(D.COLS))
@@ -107,10 +115,11 @@ lanes = "".join(f'<div class="lane" style="height:{ROW[i]+2*PAD}px"><a class="ln
 def box_html(b):
     s = [re.sub(r"(\d) pm|Day (\d+)", lambda m: m[0].replace(" ", "\u00a0"), t) for t in b["short"]]
     body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody:</i> {e(s[0])}</span><span class="t v"><i>On a venue:</i> {e(s[1])}</span>'
-    star = '<span class="star" aria-label="Key path">★</span>' if b["key"] else ""
+    star = f'<span class="num" aria-label="Step {b["step"]} of the main route">{b["step"]}</span>' if b["key"] else ""
+    if b["id"] == "teslo.0": star += '<span class="start">Start here</span>'
     tm = f'<em>{e(b["time"])}</em>' if b["time"] != D.COLS[b["c"]][0] else ""
     return f'<button class="box{" key" if b["key"] else ""}" data-id="{b["id"]}" style="left:{b["x"]}px;top:{b["y"]}px;width:{b["w"]}px;height:{b["h"]}px">{star}{tm}{body}</button>'
-grid = (f'<div class="grid" id="grid" style="width:{W}px;height:{H}px"><div class="heads" style="height:{HEAD_H}px"><div class="corner"></div>{heads}</div>{lanes}'
+grid = (f'<div class="grid main" id="grid" style="width:{W}px;height:{H}px"><div class="heads" style="height:{HEAD_H}px"><div class="corner"></div>{heads}</div>{lanes}'
         f'{arrows}{"".join(map(box_html, D.BOXES))}{over}</div>')
 wrong = "".join(f'<li><b>{e(a)}</b>{e(b)}</li>' for a, b in D.WRONG)
 pauses = "".join("<tr>" + "".join(f'<td data-l="{h}">{e(c)}</td>' for h, c in zip(("Venue", "Stops", "Who", "How"), r)) + "</tr>" for r in D.PAUSES)
@@ -155,7 +164,8 @@ day = datetime.date.today()
 payload = json.dumps(dict(
     lanes=[dict(id=l[0], name=l[1], role=l[2]) for l in D.LANES],
     cols=[dict(day=c[0], phase=c[1]) for c in D.COLS],
-    boxes=[{k: b[k] for k in ("id", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
+    steps=[dict(name=n, first=i.split()[0]) for n, i in D.STEPS],
+    boxes=[{k: b.get(k) for k in ("id", "step", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
     arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
 page = (SRC / "page.html").read_text()
 for k, v in dict(GRID=grid, WRONG=wrong, PAUSES=pauses, STRIP=strip, CARDS=cards, DESC=desc, AILOG=ailog, MOCKS=(SRC / "mocks.html").read_text(),
