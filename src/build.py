@@ -1,5 +1,5 @@
 """Builds index.html from data.py, page.html, mocks.html and the two documents. No dependencies."""
-import html, json, pathlib, re, sys
+import base64, html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import data as D
 
@@ -124,10 +124,41 @@ grid = (f'<div class="grid main" id="grid" style="width:{W}px;height:{H}px"><div
 wrong = "".join(f'<li><b>{e(a)}</b>{e(b)}</li>' for a, b in D.WRONG)
 pauses = "".join("<tr>" + "".join(f'<td data-l="{h}">{e(c)}</td>' for h, c in zip(("Venue", "Stops", "Who", "How"), r)) + "</tr>" for r in D.PAUSES)
 
-# ---- landing ----
-count = {l[0]: sum(b["lane"] == l[0] for b in D.BOXES) for l in D.LANES}
-strip = "".join(f'<a class="{"m" if c[2] else ""}" href="#full/c{i}"><b>{e(c[0].replace("New York","NY"))}</b><span>{e(c[1])}</span></a>' for i, c in enumerate(D.COLS))
-cards = "".join(f'<a class="card" href="#{l[0]}/1"><b>{e(l[1])}</b><span class="role">{e(l[2])}</span><span class="mom">{e(l[3])}</span><small>{count[l[0]]} step{"s" if count[l[0]]>1 else ""}</small></a>' for l in D.LANES)
+# ---- landing: the main route as a small map, one drawing for wide screens and one for phones ----
+def route(cls, w, h, left, r):
+    names = [("teslo", "Teslo"), ("agent", "Exchange agent"), ("securitize", "Securitize"), ("investor", "Investor")]
+    top, days = 34, ["0", "10", "30", "33", "35", "36"]
+    lx = lambda i: left + r + 4 + i * (w - left - 2 * r - 8) / 5
+    ly = {k: top + r + 6 + i * (h - top - 2 * r - 12) / 3 for i, (k, _) in enumerate(names)}
+    pos = [(0, "teslo"), (0, "securitize"), (1, "investor"), (1, "securitize"), (2, "securitize"), (3, "agent"), (4, "securitize"), (5, "teslo"), (5, "securitize"), (5, "investor")]
+    assert [D.LANES[LI[boxes[i.split()[0]]["lane"]]][0] for _, i in D.STEPS] == [k for _, k in pos]
+    pts, at, length = [], [], 0.0
+    turn = {2: "vh", 5: "hv", 6: "hv", }                 # which way each bend goes
+    for i, (c, k) in enumerate(pos):
+        p = (lx(c), ly[k])
+        if i:
+            q = pts[-1]
+            if i == 7:                                          # leaves the pause sideways, so it does not retrace the way in
+                hx = (q[0] + p[0]) / 2
+                for mid in ((hx, q[1]), (hx, p[1])):
+                    pts.append(mid); length += abs(q[0]-mid[0]) + abs(q[1]-mid[1]); q = mid
+            elif q[0] != p[0] and q[1] != p[1]:
+                mid = (q[0], p[1]) if turn[i] == "vh" else (p[0], q[1])
+                pts.append(mid); length += abs(q[0]-mid[0]) + abs(q[1]-mid[1]); q = mid
+            length += abs(q[0]-p[0]) + abs(q[1]-p[1])
+        pts.append(p); at.append(length)
+    d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    s = f'<svg class="{cls}" viewBox="0 0 {w} {h}" data-at="{[round(a/length, 3) for a in at]}" role="group" aria-label="The ten steps of the main route">'
+    s += "".join(f'<path class="ln0" d="M{left if left else 0} {ly[k]:.1f}H{w}"/><text class="nm" x="{0 if left else lx(2) - 14 if k == "investor" else lx(0) + r + 4:.1f}" y="{ly[k] + (5 if left else -r-4 if k == "securitize" else -9):.1f}">{n}</text>' for k, n in names)
+    s += "".join(f'<text class="dy" x="{lx(i):.1f}" y="12" text-anchor="middle">{"Day " if i == 0 else ""}{t}</text>' for i, t in enumerate(days))
+    s += f'<path class="rt" d="{d}"/><path class="rg" pathLength="1" d="{d}"/>'
+    for i, ((c, k), (n, b)) in enumerate(zip(pos, D.STEPS), 1):
+        s += f'<a class="nd" data-s="{i}" href="#full/{b.split()[0]}" aria-label="Step {i}: {e(n)}"><circle cx="{lx(c):.1f}" cy="{ly[k]:.1f}" r="{r}"/><text x="{lx(c):.1f}" y="{ly[k]+5:.1f}">{i}</text></a>'
+    return s + "</svg>"
+actors = "".join(f'<a href="#{l[0]}/1"><b>{e(l[1])}</b><span>{e(l[3])}</span></a>' for l in D.LANES)
+home = (SRC / "home.html").read_text().replace("%%ROUTE%%", route("lg", 640, 420, 124, 19) + route("sm", 330, 360, 0, 17)).replace("%%ACTORS%%", actors)
+font = lambda n: base64.b64encode((SRC / "fonts" / n).read_bytes()).decode()
+
 
 # ---- documents: small Markdown subset (headings, lists, bold, links, footnotes) ----
 def md(text, doc, anchors=None):
@@ -167,7 +198,7 @@ payload = json.dumps(dict(
     boxes=[{k: b.get(k) for k in ("id", "step", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
     arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
 page = (SRC / "page.html").read_text()
-for k, v in dict(GRID=grid, WRONG=wrong, PAUSES=pauses, STRIP=strip, CARDS=cards, DESC=desc, AILOG=ailog, MOCKS=(SRC / "mocks.html").read_text(),
+for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Geist.woff2"), F2=font("GeistMono.woff2"), GRID=grid, WRONG=wrong, PAUSES=pauses, DESC=desc, MOCKS=(SRC / "mocks.html").read_text(),
                  DATA=payload, W=str(W)).items():
     page = page.replace(f"%%{k}%%", v)
 assert "%%" not in page

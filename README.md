@@ -5,7 +5,7 @@ An interactive flow diagram of a cash-or-stock acquisition for holders of a toke
 - **Interactive page:** https://kishansreenivasan.github.io/teslo-spacey-flow/
 - **One-page diagram (A3):** [flow-diagram.pdf](flow-diagram.pdf)
 
-The page has a full view with one lane per actor, a step-by-step walk for each actor, and the written description and AI log behind buttons. It is one HTML file that loads nothing from outside.
+The homepage has the ten-step route, a payout calculator and the main decisions. Behind it are a full view with one lane per actor, a step-by-step walk for each actor, and the written description. It is one HTML file that loads nothing from outside.
 
 ## Change it
 
@@ -14,3 +14,5 @@ The page has a full view with one lane per actor, a step-by-step walk for each a
 3. For the PDF, open the full flow in Chrome and print to PDF.
 
 Token roles come from Securitize's public [DSToken code](https://github.com/securitize-io/dstoken). Other sources are in the description's footnotes.
+
+Fonts: Geist and Geist Mono, under the SIL Open Font License (`src/fonts/OFL.txt`).

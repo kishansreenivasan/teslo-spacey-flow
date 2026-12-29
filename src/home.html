@@ -1,0 +1,46 @@
+<section id="home">
+<div class="hero"><div class="hl"><h1>One tokenized share, from election to retirement</h1>
+<p>Teslo buys SpaceY for cash or stock. Here is what every holder, venue and contract does, day by day.</p>
+<div class="acts"><a class="pill inv" href="#full">Start the flow</a><a class="pill ghost" href="flow-diagram.pdf" target="_blank" rel="noopener">Download PDF</a></div></div>
+<figure class="route" id="route">%%ROUTE%%<figcaption id="rcap" aria-live="off"><b>Ten steps, start to finish</b><span>Choose a step to open it in the flow</span></figcaption></figure></div>
+
+<div class="sec"><h2>Thirty-six days, three moments that matter</h2>
+<div class="track" id="track" aria-hidden="true"><i style="--n:10"><span>Empty the pools</span></i><i style="--n:20" class="el"><span>Election window</span></i><i style="--n:5"><span>Trading continues</span></i><i style="--n:1" class="el"></i></div>
+<div class="ticks" aria-hidden="true"><span style="left:0">Day 0</span><span style="left:27.78%">Day 10</span><span style="left:83.33%">Day 30</span><span class="end">Day 36</span></div>
+<ol class="moments">
+<li><h3>Day 30, noon</h3><p>Token elections close. Securitize and the venues have until 5 pm to deliver them to the exchange agent.</p><a class="tl" href="#full/securitize.3">See the cutoff</a></li>
+<li><h3>Day 35, 4 pm</h3><p>Venues halt first. Then the token pauses, and a snapshot fixes who holds what.</p><a class="tl" href="#full/securitize.5">See the pause</a></li>
+<li><h3>Day 36</h3><p>Teslo is minted, SpaceY is burned to zero, and the stablecoin goes out.</p><a class="tl" href="#full/securitize.6">See the payout</a></li>
+</ol></div>
+
+<div class="navy"><div class="sec calc"><div class="cl"><h2>What the investor gets</h2>
+<p class="lede">Cash is capped at 30% of all SpaceY shares, so a cash choice can be cut. Anything not elected gets stock.</p>
+<form id="calc" autocomplete="off">
+<label>Tokens held<input id="k-h" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="120"></label>
+<label>Cash for<input id="k-n" type="number" inputmode="numeric" min="0" step="1" value="60"></label>
+<label>Stock for<input id="k-m" type="number" inputmode="numeric" min="0" step="1" value="40"></label>
+<label class="wide"><span>Cash choice honored <output id="k-po">60%</output></span><input id="k-p" type="range" min="30" max="100" value="60"></label>
+<label class="wide row">Teslo average price, example<input id="k-v" type="number" inputmode="decimal" min="1" max="100000" step="0.01" value="450"></label>
+<p id="k-msg" role="status"></p></form></div>
+<div class="stmt" aria-live="polite"><p class="st">Day 36 statement</p>
+<div class="big"><div><b id="o-t">33</b><span>Teslo tokens</span></div><div><b id="o-c">$6,750.00</b><span>in stablecoin</span></div></div>
+<div class="split" aria-hidden="true"><i id="b-c"></i><i id="b-s"></i></div>
+<dl><dt id="d-c"></dt><dd id="o-e"></dd><dt id="d-s"></dt><dd id="o-w"></dd><dt id="d-f"></dt><dd id="o-f"></dd></dl>
+<a class="tl" href="#investor/3">Walk through the investor’s screens</a></div></div></div>
+
+<div class="sec"><h2>Three decisions that shaped the flow</h2>
+<div class="dec">
+<article><h3>Everyone elects by noon</h3><dl><dt>Instead of</dt><dd>5 pm, the exchange agent’s own deadline</dd><dt>Why</dt><dd>Every token election arrives on time, and no one leaves a venue just to get more hours.</dd><dt>Cost</dt><dd>Five hours of election time</dd></dl><button class="tl" data-ref="elect">Read the reasoning</button></article>
+<article><h3>The lock is public, the choice is private</h3><dl><dt>Instead of</dt><dd>Full transparency onchain</dd><dt>Why</dt><dd>Paper holders and arbitrage funds would see token holders’ choices, but not the reverse.</dd><dt>Cost</dt><dd>Holders cannot prove their choice onchain</dd></dl><button class="tl" data-ref="elect">Read the reasoning</button></article>
+<article><h3>Teslo is minted before SpaceY is burned</h3><dl><dt>Instead of</dt><dd>One atomic swap per holder</dd><dt>Why</dt><dd>Securitize’s token code only has batch tools, and minting first means no one is left with nothing.</dd><dt>Cost</dt><dd>A gap when both tokens exist; the pause stops trading in it</dd></dl><button class="tl" data-ref="pay">Read the reasoning</button></article>
+</div></div>
+
+<div class="navy"><div class="sec"><h2>If it goes wrong</h2><ul class="bad">%%WRONG%%</ul></div></div>
+
+<div class="sec"><h2>Follow one actor</h2><nav class="who" aria-label="Actors">%%ACTORS%%</nav></div>
+
+<div class="sec last"><div class="end-in"><h2>Read the reasoning, or take the diagram with you</h2>
+<ul><li><b>Description</b><span>2 pages, with sources</span><span><button class="tl" id="d-open">Read here</button><a class="tl" href="docs/description.pdf" target="_blank" rel="noopener">PDF</a></span></li>
+<li><b>Flow diagram</b><span>1 page, A3</span><span><a class="tl" href="#full">Open the flow</a><a class="tl" href="flow-diagram.pdf" target="_blank" rel="noopener">PDF</a></span></li></ul></div>
+<footer>Token roles come from Securitize’s public <a href="https://github.com/securitize-io/dstoken" target="_blank" rel="noopener">DSToken code</a>.</footer></div>
+</section>
