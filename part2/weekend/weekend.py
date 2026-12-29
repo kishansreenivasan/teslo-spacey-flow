@@ -401,7 +401,7 @@ def scatter_xy(rows, xkey, ykey, title, xlabel, ylabel, refs, fit=None):
         parts.append(f'<line class="fit" x1="{sx(x0):.1f}" y1="{sy(fit["intercept"]+fit["slope"]*x0):.1f}" '
                      f'x2="{sx(x1):.1f}" y2="{sy(fit["intercept"]+fit["slope"]*x1):.1f}"/>')
     for a, b, r in pts:
-        tip = f'{r["last_session"]} → {r["next_session"]}: x {pct(a)}, y {pct(b)}' + (" (long weekend)" if r["long_weekend"] else "")
+        tip = f'{r["last_session"]} → {r["next_session"]}, weekend {pct(a)}, first hour {pct(b)}' + (" (long weekend)" if r["long_weekend"] else "")
         cls = "dot long" if r["long_weekend"] else "dot"
         parts.append(f'<circle class="{cls}" cx="{sx(a):.1f}" cy="{sy(b):.1f}" r="4.5"><title>{esc(tip)}</title></circle>')
     parts.append(f'<text class="axis" x="{W/2}" y="{H-8}" text-anchor="middle">{esc(xlabel)}</text>')
@@ -437,7 +437,7 @@ CHOICES_HTML = (
     "<h2>The choices I made</h2><ul>"
     "<li><strong>The test.</strong> I first compared the weekend move with the Friday-to-Monday move. I dropped it, "
     "because the Monday move contains the weekend move, so the two correlate even if the weekend knows nothing. "
-    "I chose to ask whether the weekend move is undone once real prices return. Noise snaps back; information stays.</li>"
+    "I chose to ask whether the weekend move is undone once real prices return. Noise snaps back and information stays.</li>"
     "<li><strong>When to check.</strong> I considered Monday’s open, but by then the futures have traded all Sunday night. "
     "I chose the first hour after real pricing returns on Sunday evening, so little new news gets in. The cost is a short window.</li>"
     "<li><strong>The weekend window.</strong> I start it when outside pricing stops on Friday (17:00 ET for indices and "
@@ -464,14 +464,14 @@ def dotwhisker_svg(items):
     for t in (-1, -0.5, 0, 0.5):
         p.append(f'<line class="grid" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-34}"/>')
         p.append(f'<text class="tick" x="{sx(t):.1f}" y="{H-18}" text-anchor="middle">{t:+.1f}'.replace("+0.0", "0") + '</text>')
-    for t, lab, anchor in ((-1, "−1: weekend move undone (noise)", "start"), (0, "0: weekend move sticks (information)", "start")):
+    for t, lab, anchor in ((-1, "−1 undone (noise)", "start"), (0, "0 sticks (information)", "start")):
         p.append(f'<line class="ref" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-34}"/>')
         p.append(f'<text class="reflab" x="{sx(t)+4:.1f}" y="{top-16}" text-anchor="{anchor}">{esc(lab)}</text>')
     for i, (label, s, lo, hi, n) in enumerate(items):
         y = top + rowh * i + rowh / 2
         p.append(f'<text class="rowlab" x="{left-12}" y="{y+4:.1f}" text-anchor="end">{esc(label)}</text>')
         p.append(f'<text class="tick" x="{left-12}" y="{y+18:.1f}" text-anchor="end">{n} weekends</text>')
-        tip = f"{label}: slope {s:.2f}, 95% interval {lo:.2f} to {hi:.2f}, {n} weekends"
+        tip = f"{label}, slope {s:.2f}, 95% interval {lo:.2f} to {hi:.2f}, {n} weekends"
         p.append(f'<g class="hit"><title>{esc(tip)}</title>'
                  f'<rect x="{left}" y="{y-rowh/2:.1f}" width="{W-left-right}" height="{rowh}" fill="transparent"/>'
                  f'<line class="whisk" x1="{sx(lo):.1f}" y1="{y:.1f}" x2="{sx(hi):.1f}" y2="{y:.1f}"/>'
@@ -519,7 +519,7 @@ def render_html(results: dict, meta: dict) -> str:
     sources = "".join(f'<li><a href="{esc(u)}">{esc(t)}</a></li>' for t, u in SOURCES)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekend stock perps: price discovery or noise?</title>
+<title>Weekend stock perps, price discovery or noise?</title>
 <meta name="claude:search" content="A one-page data dashboard testing whether weekend trading in on-chain stock, index and gold perpetual futures on Hyperliquid is price discovery or noise. It shows a dot-and-interval chart of reopen slopes per market, small scatter plots of every weekend, and folded method, limits and sources. Also known as a weekend price discovery study or event study.">
 <style>
 .viz-root{{color-scheme:light;--surface-1:#fff;--surface-2:#f6f6f4;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--series-1:#257de0;--ref:#9c9c9c}}
@@ -545,29 +545,29 @@ details{{border-top:1px solid var(--grid);padding:12px 0}} summary{{cursor:point
 .src{{font-size:14px;color:var(--text-secondary)}} sup{{font-size:11px}}
 footer{{margin-top:40px;color:var(--text-secondary);font-size:14px}}
 </style></head><body><main class="viz-root">
-<h1>Weekend stock perps: price discovery or noise?</h1>
+<h1>Weekend stock perps, price discovery or noise?</h1>
 <p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}. Data from Hyperliquid's public chain endpoint.</p>
 {WHY_HTML}
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
-<div class="tile"><b>{len(results)}</b><span>markets: two indices, gold, one stock</span></div>
+<div class="tile"><b>{len(results)}</b><span>markets, two indices, gold and one stock</span></div>
 <div class="tile"><b>{total_weekends}</b><span>market-weekends analysed</span></div>
 <div class="tile"><b>0</b><span>weekends that hit the price cap</span></div>
 </div>
-<h2>The result: is the weekend move undone at the reopen?</h2>
-<p class="muted">Each market gets one score: how much of the weekend move the first hour after reopen takes back.
+<h2>The result. Is the weekend move undone at the reopen?</h2>
+<p class="muted">Each market gets one score, how much of the weekend move the first hour after reopen takes back.
 −1 means all of it (noise). 0 means none (information). Hover a row for the numbers.</p>
 {dotwhisker_svg(items)}
 {CHOICES_HTML}
 <h2>Every weekend</h2>
-<p class="muted">Each dot is one weekend: x = perp move while only the perp trades, y = move in the first hour after real
-prices return. Noise would line dots up along the −1 diagonal; information leaves a flat cloud around 0. Hollow dots are long weekends.</p>
+<p class="muted">Each dot is one weekend. Across is the perp move while only the perp trades. Up is the move in the first hour after real
+prices return. Noise would line dots up along the −1 diagonal. Information leaves a flat cloud around 0. Hollow dots are long weekends.</p>
 <div class="panels">{''.join(panels)}</div>
 <h2>Details</h2>
 <details><summary>Full results and robustness checks</summary><div class="scroll">
 <table><tr><th>Market</th><th>n</th><th>slope [95%]</th><th>corr</th><th>weekend from Fri 16:00 close</th><th>to Monday 11:00 ET</th><th>from 30 Apr 2026 only</th><th>exact Friday anchor only</th></tr>
 {''.join(prow)}</table></div>
-<p class="muted">Weekends from 30 Apr 2026: trade.xyz's weekend oracle has followed a 30-minute average of its own order book since then.</p></details>
+<p class="muted">Weekends from 30 Apr 2026, since when trade.xyz's weekend oracle has followed a 30-minute average of its own order book.</p></details>
 <details><summary>Why correlation and hit rate are not the evidence</summary>
 <p>The Friday-to-Monday move contains the weekend move, so the two correlate even if the weekend knows nothing extra. "Null"
 is the correlation you get if the weekend move simply sticks and the rest is unrelated (shuffle, 2000 draws). Hit rates are
@@ -575,29 +575,29 @@ shown with an exact binomial p against 50% and the "always guess the more common
 <table><tr><th>Market</th><th>n</th><th>corr(W,T)</th><th>null corr</th><th>sign hits</th><th>binomial p</th><th>always-same-sign</th><th>weekend share of variance</th><th>near price cap</th></tr>
 {''.join(srow)}</table></div></details>
 <details><summary>Method</summary><ul>
-<li>Prices: close (last trade) of Hyperliquid candles from <code>POST {esc(API_URL)}</code>, <code>candleSnapshot</code>, intervals
-{esc(meta['intervals'])}, fetched {esc(meta['fetched'])}. This is Hyperliquid L1 data from its public endpoint; raw responses are in the repo's <code>cache/</code>.</li>
+<li>Prices are the close (last trade) of Hyperliquid candles from <code>POST {esc(API_URL)}</code>, <code>candleSnapshot</code>, intervals
+{esc(meta['intervals'])}, fetched {esc(meta['fetched'])}. This is Hyperliquid L1 data from its public endpoint. Raw responses are in the repo's <code>cache/</code>.</li>
 <li>Weekend move = from the end of external pricing on Friday (17:00 ET for indices and gold, 20:00 ET for NVDA) to the last
 trade before external pricing resumes the evening before the next NYSE session. Reopen jump = the first hour after it resumes
-(18:00 to 19:00 ET; NVDA 20:05 to 21:00 ET). Times in US Eastern with daylight saving from the IANA database; NYSE holidays and early closes from NYSE Group's calendars.</li>
+(18:00 to 19:00 ET, or 20:05 to 21:00 ET for NVDA). Times in US Eastern with daylight saving from the IANA database. NYSE holidays and early closes from NYSE Group's calendars.</li>
 <li>Slope by ordinary least squares, 95% interval from 2000 bootstrap resamples of weekends (seed 0).</li>
-<li>trade.xyz weekend pricing (docs): with the underlying closed, the oracle follows an average of the perp's own order book,
+<li>trade.xyz weekend pricing, from its docs. With the underlying closed, the oracle follows an average of the perp's own order book,
 and the mark is held within ±1/max leverage of the last real price (US 100 3.5%, S&amp;P 500 2%, gold 4%, NVDA 10%).</li>
-<li>Checks: no missing hours in any file; high/low contain open/close; anchor times checked by hand across the 1 Nov 2026 clock change;
+<li>Checks. No missing hours in any file. High and low contain open and close. Anchor times checked by hand across the 1 Nov 2026 clock change, and
 an independent re-run reproduced every number. Every price below lists the UTC end of its candle for comparison with the trade.xyz chart.</li>
 </ul></details>
 <details><summary>Limits</summary><ul>
 <li>These are synthetic perps that track an index, a stock and gold, not tokenized securities.</li>
 <li>Small samples (30 to 46 weekends per market with reopen data), one venue, one year. US 100 and S&amp;P 500 are nearly the same bet.</li>
-<li>The reopen jump uses the perp's own price, not the CME futures print, to stay on chain; if the perp lagged, the slope is pulled toward 0.</li>
-<li>Before June 2026 only 2-hour candles exist, which can shift anchors by an hour; restricting to exact anchors changes little.</li>
+<li>The reopen jump uses the perp's own price, not the CME futures print, to stay on chain. If the perp lagged, the slope is pulled toward 0.</li>
+<li>Before June 2026 only 2-hour candles exist, which can shift anchors by an hour. Restricting to exact anchors changes little.</li>
 <li>The data says nothing about who trades or how they fare.</li>
 </ul></details>
 <details><summary>Every weekend as a table</summary><div class="scroll">
 <table><tr><th>Market</th><th>Last session</th><th>Next session (* long)</th><th>End of ext. pricing</th><th>Pre-reopen</th><th>Reopen + 1 h</th><th>Weekend move</th><th>Reopen jump</th><th>interval</th></tr>
 {''.join(trows)}</table></div></details>
 <h2>Sources</h2><ol class="src">{sources}</ol>
-<footer>Code, raw data and run instructions: <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
+<footer>Code, raw data and run instructions at <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
 </main></body></html>"""
 
 
@@ -607,8 +607,8 @@ REPO_URL = "https://github.com/kishansreenivasan/teslo-spacey-flow/tree/main/par
 SOURCES = [
     ("Single-stock perpetuals face US court halt on 3 exchanges, crypto.news, 29 Dec 2026", "https://crypto.news/single-stock-perpetuals-cftc-approval-halted"),
     ("Dune, RWA dataset, which includes Hyperliquid synthetic RWA perps, accessed 29 Dec 2026", "https://dune.com/docs/data-catalog/curated/rwa/overview.md"),
-    ("DefiLlama, RWA platform: trade.xyz, accessed 29 Dec 2026", "https://defillama.com/rwa/platform/trade-xyz"),
-    ("Hyperliquid, API docs: info endpoint (candleSnapshot)", "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"),
+    ("DefiLlama, RWA platform page for trade.xyz, accessed 29 Dec 2026", "https://defillama.com/rwa/platform/trade-xyz"),
+    ("Hyperliquid, API docs, info endpoint (candleSnapshot)", "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"),
     ("trade.xyz, docs (oracle, trading sessions, discovery bounds)", "https://docs.trade.xyz/llms-full.txt"),
     ("trade.xyz, discovery bounds", "https://docs.trade.xyz/xyz-perps-specification/overview/discovery-bounds"),
     ("trade.xyz, oracle time constant changelog", "https://docs.trade.xyz/changelog/oracle-time-constant-update"),

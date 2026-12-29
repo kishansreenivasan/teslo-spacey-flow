@@ -2,11 +2,11 @@
 
 ## Links to my conversations
 
-I used Claude, one agent per job, on Opus 5.5, with a session on my own laptop for the data pulls. [Chat history link: to add.]
+I used Claude, one agent per job, on Opus 5.5, with a session on my own laptop for the data pulls. [Chat history link to add]
 
 ## The context I gave it
 
-I pasted Part 2 of the brief as it was, with my interests: onchain options (Derive, Paradex) and stock perps on trade.xyz. Later I added the news of the 29 December court halt on single-stock perps, which became the question. My rules were ideas on their merits, no recommendation, and Part 1 left untouched. The reviewer saw only the brief, the code and the results.
+I pasted Part 2 of the brief as it was, with my interests, onchain options (Derive, Paradex) and stock perps on trade.xyz. Later I added the news of the 29 December court halt on single-stock perps, which became the question. My rules were ideas on their merits, no recommendation, and Part 1 left untouched. The reviewer saw only the brief, the code and the results.
 
 ## Where AI got it wrong and how I noticed
 
@@ -20,7 +20,7 @@ I pasted Part 2 of the brief as it was, with my interests: onchain options (Deri
 
 ## What I decided myself
 
-- The question, prompted by the court halt: price discovery or retail noise.
+- The question, prompted by the court halt, of price discovery or retail noise.
 - The weekend study over Derive margin, after seeing first results for both.
 - An independent review against the brief before calling it done.
 - Perps, not tokenized shares, a choice I defend as the ruling's own subject.
