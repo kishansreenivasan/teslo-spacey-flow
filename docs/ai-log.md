@@ -8,12 +8,13 @@ Claude (Opus 5.5), four threads in one project: [decisions](https://claude.ai/co
 
 - Treated the token as a receipt for custodian-held shares, upon further review we found that Securitize’s model is that the token is the share.
 - Assumed Day 34 was the last trading day, the brief says Day 35. Likely a hallucination but showed the importance of manually checking work.
-- Left overpaid Teslo tokens with holders, though the token can seize them, and split mint and burn keys.
+- Left overpaid Teslo with holders, though the token can seize it; split mint and burn keys.
 - Trusted a code comment over the code on who locks tokens, and gave the token jobs it cannot do (enforce the cutoff, freeze pool deposits). Caught by checking the repository.
+- Added two undecided steps, stablecoin funding and the Day 35 share swap. I kept both.
 
 ## **What I decided myself**
 
-Every decision was my pick after manual research and understanding how it would affect the whole flow and downstream decisions. My personal inputs that AI did not prompt for were:
+Every decision was my pick after manual research and understanding how it would affect the whole flow and downstream decisions. My personal inputs that AI did not prompt for:
 
 - One deadline for all holders, so nobody switches wallets to buy time.
 - Loans repaid by Day 10, while the market still sets a price.
