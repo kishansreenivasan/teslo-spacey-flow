@@ -1,5 +1,5 @@
 """Builds index.html from data.py, page.html, mocks.html and the two documents. No dependencies."""
-import datetime, html, json, pathlib, re, sys
+import html, json, pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import data as D
 
@@ -160,7 +160,6 @@ desc = md((ROOT / "docs/description.md").read_text(), "description", ["model", "
 ailog = md((ROOT / "docs/ai-log.md").read_text().replace("@Kishan S", "Kishan S"), "ailog")
 if "[LINK]" in ailog: print("WARNING: the AI log still has [LINK] placeholders")
 
-day = datetime.date.today()
 payload = json.dumps(dict(
     lanes=[dict(id=l[0], name=l[1], role=l[2]) for l in D.LANES],
     cols=[dict(day=c[0], phase=c[1]) for c in D.COLS],
@@ -169,8 +168,11 @@ payload = json.dumps(dict(
     arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
 page = (SRC / "page.html").read_text()
 for k, v in dict(GRID=grid, WRONG=wrong, PAUSES=pauses, STRIP=strip, CARDS=cards, DESC=desc, AILOG=ailog, MOCKS=(SRC / "mocks.html").read_text(),
-                 DATA=payload, W=str(W), COPY=f"{day.day} {day:%B %Y}").items():
+                 DATA=payload, W=str(W)).items():
     page = page.replace(f"%%{k}%%", v)
 assert "%%" not in page
+PRINT = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{t}</title><style>@page{{size:A4;margin:17mm 19mm}}body{{font:10.4pt/1.38 system-ui,"Segoe UI",Arial,sans-serif;color:#04060c;margin:0}}h2{{font-size:17pt;line-height:1.15;margin:0 0 7pt}}h3{{font-size:11.5pt;margin:10pt 0 3pt;break-after:avoid}}p,ul,ol{{margin:0 0 5pt}}ul,ol{{padding-left:15pt}}li{{margin-bottom:2pt}}a{{color:inherit}}sup{{line-height:0;font-size:7.5pt}}sup a{{text-decoration:none}}.fn{{border-top:.5pt solid #9aa3b5;margin-top:9pt;padding-top:5pt;font-size:8.3pt;line-height:1.3}}</style>{b}</html>"""
+for n, t, b in (("description", "Teslo acquires SpaceY: description", desc), ("ai-log", "Part 1 AI log", ailog)):
+    (ROOT / f"docs/{n}.print.html").write_text(PRINT.format(t=t, b=b))
 (ROOT / "index.html").write_text(page)
 print(f"index.html {len(page)//1024} KB · {len(boxes)} boxes · {len(D.ARROWS)} arrows · drawing {W}×{H}")

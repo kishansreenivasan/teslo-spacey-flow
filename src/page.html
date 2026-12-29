@@ -100,7 +100,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 dialog{border:0;padding:0;margin:0 0 0 auto;width:60vw;max-width:none;height:100vh;height:100dvh;max-height:none;background:var(--bg);color:var(--ink);overflow:auto}
 dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 .dh{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 64px 10px 28px;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}.dh .seg{margin:0}.dh .x{top:8px}
-.doc{padding:26px 28px 40px;max-width:760px}.doc h2{font-size:27px;line-height:1.2;margin-bottom:14px}.doc h3{font-size:19px;margin:26px 0 8px}.doc p,.doc li{margin-bottom:10px}.doc ul{padding-left:20px}.doc .fn{border-top:1px solid var(--line);margin-top:30px;padding:14px 0 0 20px;font-size:14px;color:var(--mute)}.doc sup{line-height:0}.doc .copy{color:var(--mute);font-size:14px;margin-top:26px}
+.doc{padding:26px 28px 40px;max-width:760px}.doc h2{font-size:27px;line-height:1.2;margin-bottom:14px}.doc h3{font-size:19px;margin:26px 0 8px}.doc p,.doc li{margin-bottom:10px}.doc ul{padding-left:20px}.doc .fn{border-top:1px solid var(--line);margin-top:30px;padding:14px 0 0 20px;font-size:14px;color:var(--mute)}.doc sup{line-height:0}
 .po{display:none}
 @media(max-width:1000px){.cards{grid-template-columns:1fr 1fr}.withmock{grid-template-columns:1fr}.wrong ul{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.bar{padding:0 8px}.bar .home{font-size:14px;padding-left:4px}.bar button,.bar .nav{padding:10px 7px;font-size:13.5px}.hero>div{padding:36px 20px}.strip{grid-template-columns:1fr;border-top:0;border-left:3px solid var(--line);margin-left:6px}.strip a{padding:0 0 14px 18px}.strip a::before{top:4px;left:-8px}.cards,.under,.wrong ul{grid-template-columns:1fr}.two{grid-template-columns:1fr;gap:20px}.rail{display:flex;overflow-x:auto;padding:4px 0}.rail li{flex:none}.rail a{display:block;padding:0 18px 0 0}.rail a::before{display:block;margin-bottom:6px}.rail li:not(:last-child) a::after{left:11px;right:0;top:9px;bottom:auto;width:auto;height:2px}.tip{display:block}dialog{width:100vw}.dh{padding-left:16px}.doc{padding:20px 16px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:64px 1fr;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
@@ -146,8 +146,8 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 <section id="actor" hidden><nav class="tabs" id="tabs" aria-label="Actors"></nav><svg class="mini" id="mini" role="img" aria-label="Position in the full flow. Click to jump."></svg><div class="two"><ol class="rail" id="rail"></ol><div class="step" id="step" aria-live="polite"></div></div></section>
 </main>
 <aside class="drawer" id="drawer" aria-label="Step details" tabindex="-1" hidden></aside>
-<dialog id="docs" aria-label="Documents"><div class="dh"><div class="seg"><button data-doc="description">Description</button><button data-doc="ailog">AI log</button></div><a id="orig" target="_blank" rel="noopener">Open original</a><button class="x" id="docx" aria-label="Close">×</button></div>
-<article class="doc" id="doc-description">%%DESC%%<p class="copy">Copy of the document as of %%COPY%%.</p></article><article class="doc" id="doc-ailog">%%AILOG%%<p class="copy">Copy of the document as of %%COPY%%.</p></article></dialog>
+<dialog id="docs" aria-label="Documents"><div class="dh"><div class="seg"><button data-doc="description">Description</button><button data-doc="ailog">AI log</button></div><a id="orig" target="_blank" rel="noopener">Open as PDF</a><button class="x" id="docx" aria-label="Close">×</button></div>
+<article class="doc" id="doc-description">%%DESC%%</article><article class="doc" id="doc-ailog">%%AILOG%%</article></dialog>
 %%MOCKS%%
 <script type="application/json" id="data">%%DATA%%</script>
 <script>
@@ -155,7 +155,7 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),root=document.documentElement;
 const box=Object.fromEntries(D.boxes.map(b=>[b.id,b])),lane=Object.fromEntries(D.lanes.map(l=>[l.id,l]));
 const steps=l=>D.boxes.filter(b=>b.lane===l),link=b=>`#${b.lane}/${steps(b.lane).indexOf(b)+1}`;
-const ORIG={description:'https://claude.ai/artifact/Cgan6mfbvq7KTNysek4BaK',ailog:'https://claude.ai/artifact/Lw5YSdtoeYtkrXPE2ssL34'};
+const ORIG={description:'docs/description.pdf',ailog:'docs/ai-log.pdf'};
 let who=0,zoomed=false,last=null,cur=null;
 const ins=b=>D.arrows.flatMap(a=>a.to.includes(b.id)?a.frm.map(f=>[box[f],a]):[]),outs=b=>D.arrows.flatMap(a=>a.frm.includes(b.id)?a.to.map(t=>[box[t],a]):[]);
 const hands=(b,href)=>{const f=(l,arrow,w)=>l.map(([o,a])=>`<a class="${a.key?'k':''}" href="${href(o)}">${arrow} ${w} ${lane[o.lane].name}: ${a.label}</a>`).join('');const i=ins(b),o=outs(b);
