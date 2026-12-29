@@ -8,9 +8,9 @@ ROOT = SRC.parent
 e = html.escape
 
 # ---- geometry of the full view (px at 100%) ----
-LANE_W, HEAD_H, BOX_W, PAD = 132, 62, 172, 15
-GUT = [40, 48, 38, 36, 38, 52, 62, 50]          # gutter before each column, then the right margin
-ROW = [92, 92, 72, 108, 92, 138, 92, 98]        # box heights per lane
+LANE_W, HEAD_H, BOX_W, PAD = 136, 70, 184, 16
+GUT = [38, 44, 38, 34, 36, 48, 58, 46]          # gutter before each column, then the right margin
+ROW = [112, 122, 84, 112, 112, 196, 112, 112]        # box heights per lane
 colx, x = [], LANE_W
 for g in GUT[:-1]:
     x += g; colx.append(x); x += BOX_W
@@ -94,7 +94,7 @@ for a in D.ARROWS:
             path(f'M{tx} {v["y"]+v["h"]/2}V{fy(T[0])}', k, False)
         for b in T: path(f'M{tx} {fy(b)}H{edge(b)+tip}', k)
         lx, anchor = (tx - 6, "end") if R else (tx + 6, "start")
-    labels.append(f'<text class="al{" k" if k else ""}" x="{lx}" y="{at_y(a["at"])+(-4 if a["side"] == "U" else 4)}" text-anchor="{anchor}">{e(a["label"])}</text>')
+    labels.append(f'<text class="al{" k" if k else ""}" x="{lx}" y="{at_y(a["at"])+(15 if a["side"] == "U" else 4)}" text-anchor="{anchor}">{e(a["label"])}</text>')
 for f, t in D.LINKS:
     f, t = boxes[f], boxes[t]
     yy = f["y"] + f["h"] * .55
@@ -114,13 +114,18 @@ heads = "".join(f'<div class="ch{" m" if c[2] else ""}" id="col{i}" style="left:
 lanes = "".join(f'<div class="lane" style="height:{ROW[i]+2*PAD}px"><a class="ln" href="#{l[0]}/1"><b>{e(l[1])}</b><span>{e(l[2])}</span></a></div>' for i, l in enumerate(D.LANES))
 def box_html(b):
     s = [re.sub(r"(\d) pm|Day (\d+)", lambda m: m[0].replace(" ", "\u00a0"), t) for t in b["short"]]
-    body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody.</i> {e(s[0])}</span><span class="t v"><i>On a venue.</i> {e(s[1])}</span>'
+    body = f'<span class="t">{e(s[0])}</span>' if len(s) == 1 else f'<span class="t"><i>Self-custody</i>{e(s[0])}</span><span class="t v"><i>On a venue</i>{e(s[1])}</span>'
     star = f'<span class="num" aria-label="Step {b["step"]} of the main route">{b["step"]}</span>' if b["key"] else ""
     if b["id"] == "teslo.0": star += '<span class="start">Start here</span>'
     tm = f'<em>{e(b["time"])}</em>' if b["time"] != D.COLS[b["c"]][0] else ""
     return f'<button class="box{" key" if b["key"] else ""}" data-id="{b["id"]}" style="left:{b["x"]}px;top:{b["y"]}px;width:{b["w"]}px;height:{b["h"]}px">{star}{tm}{body}</button>'
 grid = (f'<div class="grid main" id="grid" style="width:{W}px;height:{H}px"><div class="heads" style="height:{HEAD_H}px"><div class="corner"></div>{heads}</div>{lanes}'
         f'{arrows}{"".join(map(box_html, D.BOXES))}{over}</div>')
+def plain(b):
+    return " ".join(f"{p}{t}." for p, t in zip(("Self-custody. ", "On a venue. ") if len(b["short"]) > 1 else ("",), b["short"]))
+phone = "".join(f'<li><span class="pn">{i}</span><div><h2>{e(n)}</h2>' + "".join(
+    f'<button class="pb" data-lid="{k}"><b>{e(D.LANES[LI[boxes[k]["lane"]]][1])}</b><em>{e(boxes[k]["time"])}</em><span>{e(plain(boxes[k]))}</span></button>' for k in ids.split()) + '</div></li>'
+    for i, (n, ids) in enumerate(D.STEPS, 1))
 wrong = "".join(f'<li><b>{e(a)}</b>{e(b)}</li>' for a, b in D.WRONG)
 pauses = "".join("<tr>" + "".join(f'<td data-l="{h}">{e(c)}</td>' for h, c in zip(("Venue", "Stops", "Who", "How"), r)) + "</tr>" for r in D.PAUSES)
 
@@ -198,7 +203,7 @@ payload = json.dumps(dict(
     boxes=[{k: b.get(k) for k in ("id", "step", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
     arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
 page = (SRC / "page.html").read_text()
-for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Geist.woff2"), F2=font("GeistMono.woff2"), GRID=grid, WRONG=wrong, PAUSES=pauses, DESC=desc, MOCKS=(SRC / "mocks.html").read_text(),
+for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Geist.woff2"), F2=font("GeistMono.woff2"), PHONE=phone, GRID=grid, WRONG=wrong, PAUSES=pauses, DESC=desc, MOCKS=(SRC / "mocks.html").read_text(),
                  DATA=payload, W=str(W)).items():
     page = page.replace(f"%%{k}%%", v)
 assert "%%" not in page
