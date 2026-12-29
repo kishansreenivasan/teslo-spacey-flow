@@ -1,11 +1,9 @@
 # Weekend perp move vs Monday: trade.xyz on Hyperliquid
 
 **Question.** trade.xyz stock and index perps on Hyperliquid keep trading while the US stock
-market is closed. Does the weekend perp move predict where the same perp is after Monday's open?
+market is closed. When real-market pricing returns on Sunday evening, is the weekend move undone (noise) or does it stick (information)?
 
-**Status.** First real run on 29 Dec 2026: see `../results.md` (raw candles in `cache/`, page in `site/`). Earlier note: the build
-container could not reach `api.hyperliquid.xyz`. Run it on your own machine to get the
-numbers. There are no results in this repo until you do.
+**Status.** Run on 29 Dec 2026. Results and conclusion: `../results.md`. Raw candles are in `cache/`, the page is `site/index.html`.
 
 ## Run
 
@@ -13,7 +11,8 @@ Python 3.9 or newer, standard library only (on Windows also `pip install tzdata`
 
 ```bash
 python -m unittest -v test_weekend.py      # offline; checks calendar/DST/anchor logic
-python weekend.py                          # fetch 1h candles, write site/index.html + site/weekend_pairs.csv
+python weekend.py --offline --intervals 1h,2h   # rebuild the published page from cache/
+python weekend.py --intervals 1h,2h        # fetch fresh candles first, then rebuild
 python weekend.py --intervals 1h,2h        # add 2h candles to reach further back (see "Sample")
 python weekend.py --offline                # rebuild from cache/ only
 python weekend.py --exclude-long           # drop long weekends
@@ -45,14 +44,18 @@ four perp prices are taken. Each is the close of the latest candle ending at or 
 | A0 Friday close | 16:00 on the last session (13:00 on early-close days) |
 | A1 internal start | end of external pricing: 17:00 for indices/commodities, 20:00 for 24/5 stocks |
 | A2 pre-reopen | last trade before external pricing resumes on the evening before the next session (18:00, or 20:05 for stocks). It must be after A1 |
+| A2b reopen + 1 h | end of the first full hour after external pricing resumes: 19:00 for indices/commodities, 21:00 for 24/5 stocks |
 | A3 Monday ref | next session 09:30 + 90 min (11:00, set with `--mon-offset`). The candle must end at least 30 min after the open |
 
-- Weekend move **W** = A2/A0 − 1. Total move **T** = A3/A0 − 1. After-reopen move = A3/A2 − 1.
+- Weekend move **W** = A2/A0 − 1; perp-only weekend move = A2/A1 − 1; reopen jump = A2b/A2 − 1. Total move **T** = A3/A0 − 1. After-reopen move = A3/A2 − 1.
 - Metrics per market:
   - corr(W, T)
   - OLS slope of T on W, with a 2000-draw bootstrap 95% CI (seed 0). A slope of 1 means the weekend move is an unbiased forecast.
   - sign hit rate
-  - share priced in: the slope of W on T, i.e. the fraction of the Friday→Monday move already shown by Sunday
+  - weekend share of variance: the slope of W on T (how much of the Friday→Monday variance falls in the weekend window; not a measure of how much traders foresaw)
+  - **main test:** slope of the first-hour reopen jump on the perp-only weekend move, with a bootstrap CI. −1 = the weekend move is undone (noise), 0 = it sticks (information). Also shown from 30 Apr 2026 only, with exact Friday anchors only, and with W from the Friday 16:00 close
+  - the shuffle null for corr(W, T): the correlation you would see if W simply stuck and the rest were unrelated
+  - the hit rate's exact binomial p against 50%, and the always-same-sign baseline
   - corr(W, after-reopen move): positive means continuation, negative means overshoot
   - the same correlation with W measured from A1 (perp-only window)
   - count of weekends within 90% of the discovery bound

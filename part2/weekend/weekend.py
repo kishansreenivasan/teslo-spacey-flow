@@ -48,12 +48,13 @@ INTERVAL_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000,
 # bound = discovery bound (+/- 1/max leverage of the last external price).
 # ---------------------------------------------------------------------------
 MARKETS = {
-    "xyz:XYZ100": {"label": "XYZ100 (Nasdaq-100)", "kind": "index", "bound": 0.035},
+    "xyz:XYZ100": {"label": "XYZ100 (XYZ U.S. 100 index)", "kind": "index", "bound": 0.035},
     "xyz:SP500": {"label": "SP500 (S&P 500)", "kind": "index", "bound": 0.02},
     "xyz:NVDA": {"label": "NVDA", "kind": "stock24", "bound": 0.10},
     "xyz:GOLD": {"label": "GOLD", "kind": "commodity", "bound": 0.04},
 }
-DEFAULT_COINS = ["xyz:XYZ100", "xyz:SP500", "xyz:NVDA"]
+DEFAULT_COINS = ["xyz:XYZ100", "xyz:SP500", "xyz:GOLD", "xyz:NVDA"]
+ORACLE_REGIME_START = dt.date(2026, 4, 30)  # oracle EWMA time constant 30 min from here (trade.xyz changelog)
 
 KIND_SESSIONS = {
     # (Friday external end, ET) , (reopen on the evening before next session, ET)
@@ -61,6 +62,8 @@ KIND_SESSIONS = {
     "commodity": (dt.time(17, 0), dt.time(18, 0)),
     "stock24": (dt.time(20, 0), dt.time(20, 5)),
 }
+# End of the first full hour after external pricing resumes (Sunday evening).
+REOPEN_1H = {"index": dt.time(19, 0), "commodity": dt.time(19, 0), "stock24": dt.time(21, 0)}
 
 # ---------------------------------------------------------------------------
 # NYSE calendar. Source: NYSE Group press releases (ir.theice.com) for
@@ -139,6 +142,7 @@ def anchors(last: dt.date, nxt: dt.date, kind: str, mon_offset_min: int = 90) ->
         "fri_close": et_ms(last, session_close(last)),
         "int_start": et_ms(last, ext_end),
         "pre_reopen": et_ms(eve, reopen),
+        "reopen_1h": et_ms(eve, REOPEN_1H[kind]),
         "mon_open": et_ms(nxt, OPEN),
         "mon_ref": et_ms(nxt, mon),
     }
@@ -224,6 +228,8 @@ def build_pairs(coin: str, series: dict[str, list[dict]], mon_offset_min: int = 
         p3, c3 = last_close_before(series, a["mon_ref"], a["mon_open"] + 30 * 60_000 - 1)
         if None in (p0, p1, p2, p3):
             continue
+        # first hour after external pricing resumes: must end after the reopen
+        p4, c4 = last_close_before(series, a["reopen_1h"], a["pre_reopen"])
         w = p2 / p0 - 1
         w_int = p2 / p1 - 1
         t_ = p3 / p0 - 1
@@ -236,6 +242,9 @@ def build_pairs(coin: str, series: dict[str, list[dict]], mon_offset_min: int = 
             "intervals": "/".join(sorted({c0["interval"], c1["interval"], c2["interval"], c3["interval"]})),
             "weekend_move": w, "weekend_move_internal": w_int, "total_move": t_,
             "after_reopen_move": p3 / p2 - 1,
+            "p_reopen_1h": p4, "c_reopen_1h": ms_to_utc(c4["end"]) if c4 else "",
+            "reopen_gap": (p4 / p2 - 1) if p4 else None,
+            "fri_anchor_lag_min": (a["fri_close"] - c0["end"]) // 60_000,
             "near_bound": abs(w_int) >= 0.9 * cfg["bound"],
         })
     return rows
@@ -296,6 +305,61 @@ def metrics(rows: list[dict], xkey="weekend_move", ykey="total_move") -> dict:
             "near_bound": sum(r["near_bound"] for r in rows)}
 
 
+def binom_two_sided_p(k: int, n: int) -> float:
+    """Exact two-sided binomial test against p = 0.5."""
+    if n == 0:
+        return float("nan")
+    pk = [math.comb(n, i) / 2 ** n for i in range(n + 1)]
+    obs = pk[k]
+    return min(1.0, sum(v for v in pk if v <= obs * (1 + 1e-9)))
+
+
+def slope_block(x, y):
+    if len(x) < 3:
+        return {"n": len(x)}
+    s, i = ols(x, y)
+    lo, hi = bootstrap_slope_ci(x, y)
+    return {"n": len(x), "slope": s, "intercept": i, "ci": (lo, hi), "corr": corr(x, y)}
+
+
+def reversal_tests(rows: list[dict], wkey: str) -> dict:
+    """Noise vs discovery. If the weekend price is noise that reverts when real
+    pricing returns, the later move undoes it: slope of later move on W = -1.
+    If it is real and sticks: slope = 0."""
+    g = [r for r in rows if r.get("reopen_gap") is not None]
+    out = {"gap": slope_block([r[wkey] for r in g], [r["reopen_gap"] for r in g]),
+           "monday": slope_block([r[wkey] for r in rows], [r["after_reopen_move"] for r in rows])}
+    later = [r for r in g if r["last_session"] >= ORACLE_REGIME_START.isoformat()]
+    out["gap_post_regime"] = slope_block([r[wkey] for r in later], [r["reopen_gap"] for r in later])
+    clean = [r for r in g if r["fri_anchor_lag_min"] == 0]
+    out["gap_exact_fri_anchor"] = slope_block([r[wkey] for r in clean], [r["reopen_gap"] for r in clean])
+    return out
+
+
+def hit_and_null(rows: list[dict], reps=2000, seed=0) -> dict:
+    """Sign hit rate with its binomial p and an 'always guess the common sign' baseline,
+    and the correlation corr(W, T) you would see if the weekend move simply stuck and
+    the rest were unrelated (shuffle the after-reopen move across weekends)."""
+    x = [r["weekend_move"] for r in rows]
+    t = [r["total_move"] for r in rows]
+    signed = [(a, b) for a, b in zip(x, t) if a != 0 and b != 0]
+    k = sum((a > 0) == (b > 0) for a, b in signed)
+    n = len(signed)
+    ups = sum(b > 0 for b in t if b != 0)
+    nz = sum(1 for b in t if b != 0)
+    rng = random.Random(seed)
+    after = [r["after_reopen_move"] for r in rows]
+    sims = []
+    for _ in range(reps if len(rows) >= 3 else 0):
+        sh = after[:]
+        rng.shuffle(sh)
+        sims.append(corr(x, [(1 + a) * (1 + b) - 1 for a, b in zip(x, sh)]))
+    sims.sort()
+    return {"hits": k, "signed": n, "hit_p": binom_two_sided_p(k, n),
+            "baseline": max(ups, nz - ups) / nz if nz else float("nan"),
+            "null_corr": sims[len(sims) // 2] if sims else float("nan")}
+
+
 # ---------------------------------------------------------------------------
 # HTML output (inline SVG, no JS libraries)
 # ---------------------------------------------------------------------------
@@ -311,13 +375,13 @@ def num(v, d=2):
     return "n/a" if v is None or (isinstance(v, float) and math.isnan(v)) else f"{v:.{d}f}"
 
 
-def scatter_svg(rows, m, title):
+def scatter_xy(rows, xkey, ykey, title, xlabel, ylabel, refs, fit=None):
+    """Generic scatter. refs: list of (slope, label) reference lines through 0."""
     W, H, P = 340, 300, 44
-    if not rows:
+    pts = [(r[xkey], r[ykey], r) for r in rows if r.get(ykey) is not None]
+    if not pts:
         return f'<figure class="panel"><figcaption>{esc(title)}</figcaption><p class="muted">No weekend pairs in the data.</p></figure>'
-    xs = [r["weekend_move"] for r in rows]
-    ys = [r["total_move"] for r in rows]
-    lim = max(0.005, max(abs(v) for v in xs + ys)) * 1.1
+    lim = max(0.005, max(max(abs(a), abs(b)) for a, b, _ in pts)) * 1.1
     sx = lambda v: P + (v + lim) / (2 * lim) * (W - 2 * P)
     sy = lambda v: H - P - (v + lim) / (2 * lim) * (H - 2 * P)
     parts = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{esc(title)} scatter">']
@@ -326,91 +390,154 @@ def scatter_svg(rows, m, title):
         parts.append(f'<line class="grid" x1="{P}" y1="{sy(tick):.1f}" x2="{W-P}" y2="{sy(tick):.1f}"/>')
         parts.append(f'<text class="tick" x="{sx(tick):.1f}" y="{H-P+14}" text-anchor="middle">{tick*100:.1f}%</text>')
         parts.append(f'<text class="tick" x="{P-4}" y="{sy(tick)+4:.1f}" text-anchor="end">{tick*100:.1f}%</text>')
-    parts.append(f'<line class="ref" x1="{sx(-lim):.1f}" y1="{sy(-lim):.1f}" x2="{sx(lim):.1f}" y2="{sy(lim):.1f}"/>')
-    parts.append(f'<text class="tick" x="{sx(lim*0.95):.1f}" y="{sy(lim*0.95)-6:.1f}" text-anchor="end">y = x</text>')
-    if m.get("n", 0) >= 3 and not math.isnan(m["slope"]):
+    for k, lab in refs:
+        x0, x1 = -lim, lim
+        parts.append(f'<line class="ref" x1="{sx(x0):.1f}" y1="{sy(k*x0):.1f}" x2="{sx(x1):.1f}" y2="{sy(k*x1):.1f}"/>')
+        xe = lim * 0.95
+        parts.append(f'<text class="tick" x="{sx(xe):.1f}" y="{sy(k*xe)-6:.1f}" text-anchor="end">{esc(lab)}</text>')
+    if fit and fit.get("n", 0) >= 3 and not math.isnan(fit["slope"]):
+        xs = [a for a, _, _ in pts]
         x0, x1 = min(xs), max(xs)
-        parts.append(f'<line class="fit" x1="{sx(x0):.1f}" y1="{sy(m["intercept"]+m["slope"]*x0):.1f}" '
-                     f'x2="{sx(x1):.1f}" y2="{sy(m["intercept"]+m["slope"]*x1):.1f}"/>')
-    for r in rows:
-        tip = (f'{r["last_session"]} → {r["next_session"]}: weekend {pct(r["weekend_move"])}, '
-               f'Fri close → Mon ref {pct(r["total_move"])}' + (" (long weekend)" if r["long_weekend"] else ""))
+        parts.append(f'<line class="fit" x1="{sx(x0):.1f}" y1="{sy(fit["intercept"]+fit["slope"]*x0):.1f}" '
+                     f'x2="{sx(x1):.1f}" y2="{sy(fit["intercept"]+fit["slope"]*x1):.1f}"/>')
+    for a, b, r in pts:
+        tip = f'{r["last_session"]} → {r["next_session"]}: x {pct(a)}, y {pct(b)}' + (" (long weekend)" if r["long_weekend"] else "")
         cls = "dot long" if r["long_weekend"] else "dot"
-        parts.append(f'<circle class="{cls}" cx="{sx(r["weekend_move"]):.1f}" cy="{sy(r["total_move"]):.1f}" r="4.5"><title>{esc(tip)}</title></circle>')
-    parts.append(f'<text class="axis" x="{W/2}" y="{H-8}" text-anchor="middle">Weekend perp move (Fri close → last trade before reopen)</text>')
-    parts.append(f'<text class="axis" transform="translate(12,{H/2}) rotate(-90)" text-anchor="middle">Fri close → Monday reference</text>')
+        parts.append(f'<circle class="{cls}" cx="{sx(a):.1f}" cy="{sy(b):.1f}" r="4.5"><title>{esc(tip)}</title></circle>')
+    parts.append(f'<text class="axis" x="{W/2}" y="{H-8}" text-anchor="middle">{esc(xlabel)}</text>')
+    parts.append(f'<text class="axis" transform="translate(12,{H/2}) rotate(-90)" text-anchor="middle">{esc(ylabel)}</text>')
     parts.append("</svg>")
-    return f'<figure class="panel"><figcaption>{esc(title)} · n = {m.get("n", 0)}</figcaption>{"".join(parts)}</figure>'
+    return f'<figure class="panel"><figcaption>{esc(title)} · n = {len(pts)}</figcaption>{"".join(parts)}</figure>'
+
+
+def ci_txt(b):
+    if b.get("n", 0) < 3:
+        return "n/a"
+    return f"{num(b['slope'])} [{num(b['ci'][0])}, {num(b['ci'][1])}]"
+
+
+DEFAULT_CONCLUSION = (
+    "Draft, to be edited. On trade.xyz's index and gold perps, the weekend price was not undone when "
+    "real-market pricing came back on Sunday evening: the slope of the first-hour reopen jump on the weekend "
+    "move is close to 0 (XYZ100 -0.08, SP500 -0.08, GOLD 0.06), and full reversal (-1) is far outside every "
+    "95% interval. For these markets weekend trading looks like small but genuine price discovery rather than "
+    "noise. The single-stock case, NVDA, partly reverses (-0.22, interval -0.46 to -0.05), and that is the kind "
+    "of contract the 29 Dec 2026 court ruling is about. The data says nothing about who trades or how they fare.")
 
 
 def render_html(results: dict, meta: dict) -> str:
-    panels, mrows, trows = [], [], []
-    for coin, (rows, m, mi) in results.items():
+    head_panels, old_panels, prow, srow, trows = [], [], [], [], []
+    for coin, (rows, m, mi, rev, revA0, hn) in results.items():
         label = MARKETS[coin]["label"]
-        panels.append(scatter_svg(rows, m, label))
-        ci = m.get("slope_ci", (float("nan"), float("nan")))
-        mrows.append(
-            f"<tr><td>{esc(label)}</td><td>{m.get('n', 0)}</td><td>{num(m.get('corr'))}</td>"
-            f"<td>{num(m.get('slope'))} [{num(ci[0])}, {num(ci[1])}]</td><td>{pct(m.get('hit_rate'), 0)}</td>"
-            f"<td>{num(m.get('share_priced_in'))}</td><td>{num(m.get('corr_weekend_vs_after_reopen'))}</td>"
-            f"<td>{num(mi.get('corr'))}</td><td>{m.get('near_bound', 'n/a')}</td></tr>")
+        head_panels.append(scatter_xy(
+            rows, "weekend_move_internal", "reopen_gap", label,
+            "Weekend perp move (perp-only window)", "Jump in the first hour after reopen",
+            [(0, "0 = sticks"), (-1, "−1 = snaps back")], rev["gap"]))
+        old_panels.append(scatter_xy(
+            rows, "weekend_move", "total_move", label,
+            "Weekend perp move (Fri close → pre-reopen)", "Fri close → Monday reference",
+            [(1, "y = x")], {"n": m.get("n", 0), "slope": m.get("slope", float("nan")),
+                             "intercept": m.get("intercept", 0)}))
+        g = rev["gap"]
+        prow.append(
+            f"<tr><td>{esc(label)}</td><td>{g.get('n', 0)}</td><td>{ci_txt(g)}</td><td>{num(g.get('corr'))}</td>"
+            f"<td>{ci_txt(revA0['gap'])}</td><td>{ci_txt(rev['monday'])}</td>"
+            f"<td>{ci_txt(rev['gap_post_regime'])} <small>n={rev['gap_post_regime'].get('n', 0)}</small></td>"
+            f"<td>{ci_txt(rev['gap_exact_fri_anchor'])} <small>n={rev['gap_exact_fri_anchor'].get('n', 0)}</small></td></tr>")
+        srow.append(
+            f"<tr><td>{esc(label)}</td><td>{m.get('n', 0)}</td><td>{num(m.get('corr'))}</td><td>{num(hn['null_corr'])}</td>"
+            f"<td>{hn['hits']}/{hn['signed']} = {pct(hn['hits']/hn['signed'] if hn['signed'] else float('nan'), 0)}</td>"
+            f"<td>{num(hn['hit_p'])}</td><td>{pct(hn['baseline'], 0)}</td>"
+            f"<td>{num(m.get('share_priced_in'))}</td><td>{m.get('near_bound', 'n/a')}</td></tr>")
         for r in rows:
+            gap = pct(r["reopen_gap"]) if r.get("reopen_gap") is not None else "n/a"
             trows.append(
                 f"<tr><td>{esc(label)}</td><td>{esc(r['last_session'])}</td><td>{esc(r['next_session'])}"
                 f"{' *' if r['long_weekend'] else ''}</td><td>{num(r['p_fri_close'], 4)}<br><small>{esc(r['c_fri_close'])}</small></td>"
+                f"<td>{num(r['p_int_start'], 4)}<br><small>{esc(r['c_int_start'])}</small></td>"
                 f"<td>{num(r['p_pre_reopen'], 4)}<br><small>{esc(r['c_pre_reopen'])}</small></td>"
+                f"<td>{num(r['p_reopen_1h'], 4) if r.get('p_reopen_1h') else 'n/a'}<br><small>{esc(r.get('c_reopen_1h', ''))}</small></td>"
                 f"<td>{num(r['p_mon_ref'], 4)}<br><small>{esc(r['c_mon_ref'])}</small></td>"
-                f"<td>{pct(r['weekend_move'])}</td><td>{pct(r['total_move'])}</td><td>{esc(r['intervals'])}</td></tr>")
+                f"<td>{pct(r['weekend_move_internal'])}</td><td>{gap}</td><td>{pct(r['total_move'])}</td><td>{esc(r['intervals'])}</td></tr>")
+    sources = "".join(f'<li><a href="{esc(u)}">{esc(t)}</a></li>' for t, u in SOURCES)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Weekend perp move vs Monday — trade.xyz on Hyperliquid</title>
+<title>Weekend perps: price discovery or noise? trade.xyz on Hyperliquid</title>
 <style>
 .viz-root{{color-scheme:light;--surface-1:#fff;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--series-1:#257de0;--ref:#9c9c9c}}
 @media (prefers-color-scheme:dark){{:root:where(:not([data-theme="light"])) .viz-root{{color-scheme:dark;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--series-1:#338ced;--ref:#777}}}}
 body{{margin:0}} .viz-root{{background:var(--surface-1);color:var(--text-primary);font:15px/1.5 system-ui,sans-serif;padding:24px;max-width:1100px;margin:auto}}
 .muted,small,figcaption{{color:var(--text-secondary)}} .panels{{display:flex;flex-wrap:wrap;gap:16px}}
-.panel{{margin:0;flex:1 1 320px}} svg{{width:100%;height:auto}}
+.panel{{margin:0;flex:1 1 240px}} svg{{width:100%;height:auto}} a{{color:var(--series-1)}}
 .grid{{stroke:var(--grid);stroke-width:1}} .ref{{stroke:var(--ref);stroke-dasharray:4 4;stroke-width:1.5}}
 .fit{{stroke:var(--text-secondary);stroke-width:2}} .dot{{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}}
 .dot.long{{fill:none;stroke:var(--series-1);stroke-width:2}} .tick{{font-size:10px;fill:var(--text-secondary)}} .axis{{font-size:11px;fill:var(--text-secondary)}}
 table{{border-collapse:collapse;width:100%;font-size:13px}} td,th{{border-bottom:1px solid var(--grid);padding:4px 6px;text-align:left;vertical-align:top}}
+.concl{{border-left:3px solid var(--series-1);padding:4px 12px}}
 </style></head><body><main class="viz-root">
-<h1>Does the weekend perp move predict Monday?</h1>
-<p>trade.xyz perps on Hyperliquid keep trading while US markets are closed. Each dot is one weekend:
-x = perp move from Friday's NYSE close to the last trade before external pricing resumes (Sunday evening);
-y = perp move from Friday's close to the Monday reference ({esc(meta['mon_ref_desc'])}). Dots on the dashed
-y = x line mean the weekend price had already got Monday right. Hollow dots are long weekends. Grey line: OLS fit.</p>
-<div class="panels">{''.join(panels)}</div>
-<h2>Metrics</h2>
-<table><tr><th>Market</th><th>n</th><th>corr(W,T)</th><th>slope T on W [95% bootstrap]</th><th>sign hit rate</th>
-<th>share priced in (slope W on T)</th><th>corr(W, after-reopen move)</th><th>corr(W<sub>internal</sub>,T)</th><th>weekends near bound</th></tr>
-{''.join(mrows)}</table>
-<h2>Conclusion</h2><p>{esc(meta.get('conclusion', 'Write the conclusion after reading the real numbers above.'))}</p>
-<h2>Method and sources</h2>
+<h1>Weekend stock perps: price discovery or noise?</h1>
+<p>trade.xyz perps on Hyperliquid keep trading while US markets are closed. If weekend prices were noise,
+they would snap back when real-market pricing returns on Sunday evening. If they carry information, they stick.</p>
+<h2>Conclusion</h2><p class="concl">{esc(meta.get('conclusion', DEFAULT_CONCLUSION))}</p>
+<h2>Main test: is the weekend move undone at the reopen?</h2>
+<p>Each dot is one weekend. x = perp move during the perp-only window (end of external pricing on Friday to the last trade
+before it resumes). y = perp move in the first hour after external pricing resumes (indices and gold: 18:00 to 19:00 ET Sunday;
+NVDA: 20:05 to 21:00 ET). Noise predicts dots along the −1 line; information predicts a flat cloud on 0. Grey line: OLS fit.</p>
+<div class="panels">{''.join(head_panels)}</div>
+<table><tr><th>Market</th><th>n</th><th>slope of reopen jump on W [95% bootstrap]</th><th>corr</th>
+<th>same, W from Friday 16:00 close</th><th>slope of move to Monday 11:00 ET on W</th><th>reopen slope, weekends from 30 Apr 2026</th><th>reopen slope, exact Friday anchor only</th></tr>
+{''.join(prow)}</table>
+<p class="muted">Reading: −1 = weekend move fully reversed (noise); 0 = it sticks (information); above 0 = it continues.</p>
+<h2>Why the first chart was misleading</h2>
+<p>The Friday-to-Monday move contains the weekend move, so the two are correlated even if the weekend knows nothing extra.
+The "null" column is the correlation you get if the weekend move simply sticks and the rest is unrelated (after-reopen moves
+shuffled across weekends, 2000 draws). The hit rate is shown with an exact binomial p against 50% and the "always guess the
+more common sign" baseline.</p>
+<table><tr><th>Market</th><th>n</th><th>corr(W,T)</th><th>null corr</th><th>sign hit</th><th>binomial p</th><th>always-same-sign baseline</th>
+<th>weekend share of variance</th><th>weekends near price cap</th></tr>
+{''.join(srow)}</table>
+<div class="panels">{''.join(old_panels)}</div>
+<h2>Method</h2>
 <ul>
-<li>All prices: close of Hyperliquid candles (last trade price) from <code>POST {esc(API_URL)}</code>,
-<code>candleSnapshot</code>, intervals {esc(meta['intervals'])}, fetched {esc(meta['fetched'])}. Raw responses are in <code>cache/</code>.</li>
-<li>Friday close = last candle ending at or before 16:00 ET (13:00 on NYSE early-close days). Pre-reopen = last candle ending
-at or before the time trade.xyz resumes external pricing (18:00 ET for indices/commodities, 20:05 ET for 24/5 stocks) on the evening before the next NYSE session,
-and after internal pricing started. Monday reference = last candle ending at or before {esc(meta['mon_ref_desc'])}, at least 30 min after the open.</li>
-<li>Calendar: NYSE holidays and early closes from NYSE Group's published calendars; US time zone via IANA tz (DST ended 1 Nov 2026).</li>
-<li>Weekend pricing rules (trade.xyz docs): when the underlying is closed the oracle follows an EWMA of the perp's own order book
-(time constant 30 min since 30 Apr 2026; 1 h from 21 Nov 2025; 8 h before), and the mark is held within a discovery bound of
-±1/max leverage around the last external price.</li>
-<li>Checks: OHLC sanity on every candle; every price in the table below lists the UTC end time of the candle it came from,
-so any row can be compared with the candle chart on app.hyperliquid.xyz or trade.xyz.</li>
+<li>All prices: close (last trade) of Hyperliquid candles from <code>POST {esc(API_URL)}</code>, <code>candleSnapshot</code>,
+intervals {esc(meta['intervals'])} (finest available first), fetched {esc(meta['fetched'])}. Raw responses are in <code>cache/</code>.
+This is Hyperliquid L1 data served by its public info endpoint; the free alternative of running a node was out of scope.</li>
+<li>Anchors (US Eastern, DST via IANA tz): Friday close 16:00 (13:00 on early-close days); end of external pricing 17:00
+(indices, gold) or 20:00 (NVDA); pre-reopen = last trade before external pricing resumes the evening before the next NYSE session;
+reopen + 1 h; Monday reference 11:00 ET. Each price is the close of the latest candle ending at or before the anchor.</li>
+<li>Weekend move W = pre-reopen / end of external pricing − 1 (perp-only). The Friday-close version (W from 16:00) is shown
+for comparison; for indices it includes 16:00 to 17:00 futures trading, and for NVDA four hours of after-hours trading.</li>
+<li>Calendar: NYSE holidays and early closes from NYSE Group's published calendars.</li>
+<li>Weekend pricing rules (trade.xyz docs): with the underlying closed, the oracle follows an EWMA of the perp's own book
+(time constant 30 min since 30 Apr 2026, 1 h from 21 Nov 2025, 8 h before), and the mark is held within ±1/max leverage of
+the last external price (XYZ100 3.5%, SP500 2%, GOLD 4%, NVDA 10%).</li>
+<li>Checks: OHLC sanity and gap check on every candle; no hours missing; every price below lists the UTC end time of its candle,
+so any row can be compared with the trade.xyz chart.</li>
 </ul>
 <h2>Caveats</h2><ul>
-<li>Small n (one point per weekend); XYZ100 and SP500 weekends are not independent of each other.</li>
-<li>The Monday reference is the perp's own price, not the stock or index, to keep the data on chain. After the open the oracle tracks the live spot.</li>
-<li>Index perps re-attach to futures-implied prices on Sunday evening, so part of y is Sunday-night futures information, not weekend perp trading.</li>
-<li>The weekend move is capped by the discovery bound; big weekend news can be truncated.</li>
-<li>Coarser intervals (2h/4h) move an anchor up to one candle earlier; the "interval" column shows which were used.</li>
+<li>These are synthetic perps that track stocks, an index and gold. They are not tokenized securities: no ownership, no transfer agent.</li>
+<li>Small samples (one point per weekend, at most about 60); XYZ100 and SP500 are nearly the same bet, so treat them as one result.</li>
+<li>The reopen jump uses the perp's own price an hour after the reopen, not the CME futures print, to keep the data on chain.
+If the perp lagged the oracle, the slope would be biased toward 0.</li>
+<li>Before June 2026 only 2-hour candles exist; in winter this can move the Friday anchor an hour early (see the "exact Friday anchor" column).</li>
+<li>The oracle rule changed on 30 Apr 2026, so earlier weekends may behave differently (see that column).</li>
+<li>Four markets and several statistics: read single p-values with care.</li>
 </ul>
+<h2>Sources</h2><ul>{sources}</ul>
 <h2>Every weekend (table view)</h2>
-<table><tr><th>Market</th><th>Last session</th><th>Next session (* long)</th><th>Fri close</th><th>Pre-reopen</th><th>Monday ref</th><th>W</th><th>T</th><th>interval</th></tr>
+<table><tr><th>Market</th><th>Last session</th><th>Next session (* long)</th><th>Fri close</th><th>End ext. pricing</th><th>Pre-reopen</th><th>Reopen + 1 h</th><th>Monday ref</th><th>W (perp-only)</th><th>Reopen jump</th><th>Fri → Mon</th><th>interval</th></tr>
 {''.join(trows)}</table>
 </main></body></html>"""
+
+
+SOURCES = [
+    ("Hyperliquid API docs: info endpoint (candleSnapshot, HIP-3 naming)", "https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint"),
+    ("trade.xyz docs (oracle, sessions, discovery bounds)", "https://docs.trade.xyz/llms-full.txt"),
+    ("trade.xyz discovery bounds", "https://docs.trade.xyz/xyz-perps-specification/overview/discovery-bounds"),
+    ("trade.xyz oracle time constant changelog", "https://docs.trade.xyz/changelog/oracle-time-constant-update"),
+    ("NYSE 2026-2028 holiday and early-close calendar", "https://ir.theice.com/press/news-details/2025/NYSE-Group-Announces-2026-2027-and-2028-Holiday-and-Early-Closings-Calendar/default.aspx"),
+    ("Court halts CFTC approval of single-stock perps, 29 Dec 2026 (crypto.news)", "https://crypto.news/single-stock-perpetuals-cftc-approval-halted"),
+]
 
 
 def write_csv(path, rows):
@@ -456,9 +583,15 @@ def main(argv=None):
             rows = [r for r in rows if not r["long_weekend"]]
         m = metrics(rows)
         mi = metrics(rows, xkey="weekend_move_internal")
-        results[c] = (rows, m, mi)
+        rev = reversal_tests(rows, "weekend_move_internal")
+        revA0 = reversal_tests(rows, "weekend_move")
+        hn = hit_and_null(rows)
+        results[c] = (rows, m, mi, rev, revA0, hn)
         all_rows += rows
-        print(c, {k: v for k, v in m.items()})
+        print(c, "reopen slope (perp-only W):", ci_txt(rev["gap"]), "n", rev["gap"].get("n"),
+              "| W from Fri close:", ci_txt(revA0["gap"]), "| to Monday:", ci_txt(rev["monday"]))
+        print(c, "corr", num(m.get("corr")), "null", num(hn["null_corr"]), "hit", hn["hits"], "/", hn["signed"],
+              "p", num(hn["hit_p"]), "baseline", pct(hn["baseline"], 0))
     mon_t = (dt.datetime.combine(dt.date(2000, 1, 3), OPEN) + dt.timedelta(minutes=args.mon_offset)).strftime("%H:%M")
     fetched = sorted(os.path.basename(p) for p in glob.glob(os.path.join(args.cache, "*.json")))
     meta = {"intervals": ",".join(intervals), "mon_ref_desc": f"{mon_t} ET on the next session",

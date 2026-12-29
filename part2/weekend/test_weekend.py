@@ -55,6 +55,11 @@ class DstAnchorTests(unittest.TestCase):
         self.assertEqual(a["pre_reopen"], utc_ms(2026, 11, 1, 23))   # Sun 18:00 EST (after DST end)
         self.assertEqual(a["mon_open"], utc_ms(2026, 11, 2, 14, 30))  # 09:30 EST
         self.assertEqual(a["mon_ref"], utc_ms(2026, 11, 2, 16))      # 11:00 EST
+        self.assertEqual(a["reopen_1h"], utc_ms(2026, 11, 2, 0))     # Sun 19:00 EST
+
+    def test_stock_reopen_hour(self):
+        a = w.anchors(D(2026, 11, 6), D(2026, 11, 9), "stock24")
+        self.assertEqual(a["reopen_1h"], utc_ms(2026, 11, 9, 2))     # Sun 21:00 EST
 
     def test_est_weekend_stock(self):
         a = w.anchors(D(2026, 11, 6), D(2026, 11, 9), "stock24")
@@ -122,6 +127,19 @@ class StatsTests(unittest.TestCase):
         self.assertAlmostEqual(s, 2.0)
         self.assertAlmostEqual(i, 0.001)
         self.assertAlmostEqual(w.corr(x, y), 1.0)
+
+    def test_binomial_p(self):
+        self.assertAlmostEqual(w.binom_two_sided_p(5, 10), 1.0)
+        self.assertAlmostEqual(w.binom_two_sided_p(10, 10), 2 / 1024)
+        self.assertAlmostEqual(w.binom_two_sided_p(0, 10), 2 / 1024)
+
+    def test_reversal_slope_signs(self):
+        # synthetic: a later move that fully undoes W gives slope -1; an unrelated one gives ~0
+        base = [{"weekend_move_internal": v, "after_reopen_move": -v, "reopen_gap": -v,
+                 "last_session": "2026-06-05", "fri_anchor_lag_min": 0} for v in (-0.02, -0.01, 0.005, 0.01, 0.02)]
+        self.assertAlmostEqual(w.reversal_tests(base, "weekend_move_internal")["gap"]["slope"], -1.0)
+        flat = [dict(r, reopen_gap=0.001) for r in base]
+        self.assertAlmostEqual(w.reversal_tests(flat, "weekend_move_internal")["gap"]["slope"], 0.0)
 
 
 if __name__ == "__main__":
