@@ -3,7 +3,7 @@
 **Question.** trade.xyz stock and index perps on Hyperliquid keep trading while the US stock
 market is closed. Does the weekend perp move predict where the same perp is after Monday's open?
 
-**Status.** The code and tests are written. No real data has been fetched yet: the build
+**Status.** First real run on 29 Dec 2026: see `../results.md` (raw candles in `cache/`, page in `site/`). Earlier note: the build
 container could not reach `api.hyperliquid.xyz`. Run it on your own machine to get the
 numbers. There are no results in this repo until you do.
 

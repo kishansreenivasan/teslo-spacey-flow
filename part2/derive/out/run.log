@@ -1,0 +1,115 @@
+latest block 26738916 2026-12-29T22:21:47+00:00
+feeds ok {'ETH/USD': {'address': '0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419', 'description': 'ETH / USD', 'decimals': 8}, 'BTC/USD': {'address': '0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c', 'description': 'BTC / USD', 'decimals': 8}, 'XAU/USD': {'address': '0x214ed9da11d2fbe465a6fc601a91e62ebec1a0d6', 'description': 'XAU / USD', 'decimals': 8}, 'SOL/USD': {'address': '0x4ffc43a60e009b551865a93d232e33fce9f01507', 'description': 'SOL / USD', 'decimals': 8}}
+creation blocks {'ACTION_MANAGER': 26097581, 'VAPP': 26097583, 'WITHDRAWAL_OUTBOX': 26097577, 'SPOT_VAULT': 26097579, 'WITHDRAW_FACTORY': 26126021}
+AssetRegistered logs: 27
+SPOT_VAULT         USDC              30,970,432.1007  $        30,970,432
+SPOT_VAULT         wstETH                11,379.4458  $        21,946,283
+SPOT_VAULT         WBTC                     371.5719  $        17,824,774
+SPOT_VAULT         WETH                   4,746.8928  $         7,304,594
+SPOT_VAULT         sUSDe              4,329,649.4263  $         5,481,696
+SPOT_VAULT         USDT               4,104,027.0528  $         4,104,027
+SPOT_VAULT         cbBTC_B                   83.7956  $         4,019,779
+SPOT_VAULT         weETH                  1,736.1517  $         2,970,049
+SPOT_VAULT         cbBTC                     39.2642  $         1,883,554
+SPOT_VAULT         XAUT                     206.7621  $           732,633
+SPOT_VAULT         LBTC                      14.0083  $           671,997
+SPOT_VAULT         USDe                 171,215.9389  $           171,216
+ACTION_MANAGER     USDC                  10,000.0000  $            10,000
+SPOT_VAULT         wSOL                     140.6995  $             8,411
+SPOT_VAULT         AUSD                      20.1663  $                20
+SPOT_VAULT         hemiBTC                    0.0000  $                 1
+SPOT_VAULT         DRV              103,080,473.8478  $                 0
+SPOT_VAULT         FXRP                  72,071.7269  $                 0
+SPOT_VAULT         HYPE                 190,260.1514  $                 0
+SPOT_VAULT         jitoSOL                  236.5256  $                 0
+SPOT_VAULT         kHYPE                362,688.5156  $                 0
+SPOT_VAULT         Strands.DACAP.BitGo.USDT         1,402,011.0630  $                 0
+SPOT_VAULT         Strands.DACAP.BitGo.USDC         8,782,315.2021  $                 0
+SPOT_VAULT         LIT                  275,636.8899  $                 0
+2026-10-05 26129614 total $0 {'Stablecoins': 0.0, 'ETH family': 0.0, 'BTC family': 0.0, 'XAUT': 0.0, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-06 26136782 total $36,074,576 {'Stablecoins': 31.56, 'ETH family': 1.57, 'BTC family': 2.46, 'XAUT': 0.49, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-07 26143955 total $48,957,159 {'Stablecoins': 31.9, 'ETH family': 1.47, 'BTC family': 15.11, 'XAUT': 0.48, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-08 26151122 total $59,603,843 {'Stablecoins': 42.49, 'ETH family': 1.2, 'BTC family': 15.43, 'XAUT': 0.48, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-09 26158300 total $59,119,997 {'Stablecoins': 41.84, 'ETH family': 1.2, 'BTC family': 15.58, 'XAUT': 0.49, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-10 26165481 total $59,406,023 {'Stablecoins': 42.02, 'ETH family': 1.21, 'BTC family': 15.67, 'XAUT': 0.49, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-11 26172657 total $59,344,462 {'Stablecoins': 40.56, 'ETH family': 1.24, 'BTC family': 17.05, 'XAUT': 0.49, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.0}
+2026-10-12 26179841 total $54,437,047 {'Stablecoins': 34.06, 'ETH family': 1.21, 'BTC family': 18.67, 'XAUT': 0.49, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-13 26187014 total $68,002,406 {'Stablecoins': 34.08, 'ETH family': 13.78, 'BTC family': 19.61, 'XAUT': 0.51, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-14 26194188 total $88,638,491 {'Stablecoins': 38.42, 'ETH family': 29.56, 'BTC family': 20.08, 'XAUT': 0.56, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-15 26201364 total $131,507,211 {'Stablecoins': 38.35, 'ETH family': 55.98, 'BTC family': 36.59, 'XAUT': 0.57, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-16 26208546 total $129,213,976 {'Stablecoins': 37.21, 'ETH family': 54.44, 'BTC family': 36.96, 'XAUT': 0.59, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-17 26215721 total $128,441,459 {'Stablecoins': 39.3, 'ETH family': 53.62, 'BTC family': 34.87, 'XAUT': 0.63, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-18 26222895 total $129,461,760 {'Stablecoins': 42.18, 'ETH family': 53.32, 'BTC family': 33.32, 'XAUT': 0.63, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-19 26230066 total $130,298,121 {'Stablecoins': 44.0, 'ETH family': 51.81, 'BTC family': 33.84, 'XAUT': 0.63, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-20 26237241 total $125,924,474 {'Stablecoins': 38.4, 'ETH family': 52.45, 'BTC family': 34.44, 'XAUT': 0.63, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-21 26244424 total $127,989,656 {'Stablecoins': 38.13, 'ETH family': 53.71, 'BTC family': 35.52, 'XAUT': 0.63, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.02}
+2026-10-22 26251600 total $123,951,081 {'Stablecoins': 37.62, 'ETH family': 51.31, 'BTC family': 34.4, 'XAUT': 0.61, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-23 26258773 total $123,827,439 {'Stablecoins': 37.36, 'ETH family': 51.53, 'BTC family': 34.31, 'XAUT': 0.61, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-24 26265958 total $122,866,326 {'Stablecoins': 37.28, 'ETH family': 50.72, 'BTC family': 34.24, 'XAUT': 0.61, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-25 26273136 total $122,026,492 {'Stablecoins': 37.43, 'ETH family': 50.17, 'BTC family': 33.8, 'XAUT': 0.61, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-26 26280313 total $122,711,875 {'Stablecoins': 36.66, 'ETH family': 50.34, 'BTC family': 35.08, 'XAUT': 0.61, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-27 26287495 total $120,559,165 {'Stablecoins': 33.47, 'ETH family': 50.96, 'BTC family': 35.45, 'XAUT': 0.66, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-28 26294679 total $121,881,619 {'Stablecoins': 33.99, 'ETH family': 51.49, 'BTC family': 35.73, 'XAUT': 0.66, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-29 26301844 total $117,928,012 {'Stablecoins': 34.91, 'ETH family': 49.44, 'BTC family': 32.91, 'XAUT': 0.65, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-30 26309019 total $120,402,337 {'Stablecoins': 37.58, 'ETH family': 48.06, 'BTC family': 34.31, 'XAUT': 0.43, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-10-31 26316188 total $111,899,636 {'Stablecoins': 28.71, 'ETH family': 48.33, 'BTC family': 34.41, 'XAUT': 0.43, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-01 26323364 total $112,662,736 {'Stablecoins': 28.63, 'ETH family': 48.81, 'BTC family': 34.77, 'XAUT': 0.43, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-02 26330540 total $110,856,120 {'Stablecoins': 30.79, 'ETH family': 45.48, 'BTC family': 34.11, 'XAUT': 0.46, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-03 26337722 total $113,473,207 {'Stablecoins': 31.86, 'ETH family': 44.27, 'BTC family': 36.85, 'XAUT': 0.48, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-04 26344898 total $117,580,979 {'Stablecoins': 37.36, 'ETH family': 43.07, 'BTC family': 36.63, 'XAUT': 0.51, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-05 26352078 total $112,299,795 {'Stablecoins': 35.03, 'ETH family': 39.04, 'BTC family': 37.69, 'XAUT': 0.52, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-06 26359253 total $111,453,965 {'Stablecoins': 33.38, 'ETH family': 39.82, 'BTC family': 37.67, 'XAUT': 0.58, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-07 26366423 total $110,541,834 {'Stablecoins': 33.04, 'ETH family': 39.97, 'BTC family': 36.93, 'XAUT': 0.59, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-08 26373602 total $108,459,114 {'Stablecoins': 34.15, 'ETH family': 37.17, 'BTC family': 36.47, 'XAUT': 0.66, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-09 26380783 total $110,672,925 {'Stablecoins': 35.27, 'ETH family': 38.1, 'BTC family': 36.57, 'XAUT': 0.72, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-10 26387956 total $110,447,951 {'Stablecoins': 36.76, 'ETH family': 37.61, 'BTC family': 35.33, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-11 26395133 total $106,315,385 {'Stablecoins': 30.76, 'ETH family': 38.42, 'BTC family': 36.37, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-12 26402309 total $102,971,321 {'Stablecoins': 32.66, 'ETH family': 33.35, 'BTC family': 36.16, 'XAUT': 0.79, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-13 26409492 total $98,317,096 {'Stablecoins': 32.35, 'ETH family': 29.94, 'BTC family': 35.21, 'XAUT': 0.81, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-14 26416669 total $107,530,777 {'Stablecoins': 49.02, 'ETH family': 27.67, 'BTC family': 30.02, 'XAUT': 0.82, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-15 26423854 total $108,534,436 {'Stablecoins': 51.47, 'ETH family': 27.75, 'BTC family': 28.48, 'XAUT': 0.82, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-16 26431039 total $94,079,662 {'Stablecoins': 37.17, 'ETH family': 27.64, 'BTC family': 28.42, 'XAUT': 0.84, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-17 26438213 total $95,267,028 {'Stablecoins': 38.15, 'ETH family': 27.95, 'BTC family': 28.29, 'XAUT': 0.86, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-18 26445399 total $94,084,738 {'Stablecoins': 38.17, 'ETH family': 27.55, 'BTC family': 27.49, 'XAUT': 0.86, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-19 26452577 total $95,633,485 {'Stablecoins': 40.15, 'ETH family': 26.78, 'BTC family': 27.86, 'XAUT': 0.83, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-20 26459749 total $93,970,097 {'Stablecoins': 39.61, 'ETH family': 25.72, 'BTC family': 27.8, 'XAUT': 0.83, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-21 26466924 total $94,243,040 {'Stablecoins': 41.97, 'ETH family': 26.75, 'BTC family': 24.68, 'XAUT': 0.85, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-22 26474105 total $98,323,676 {'Stablecoins': 44.95, 'ETH family': 27.45, 'BTC family': 25.09, 'XAUT': 0.83, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-23 26481281 total $100,381,381 {'Stablecoins': 46.78, 'ETH family': 27.52, 'BTC family': 25.21, 'XAUT': 0.86, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-24 26488468 total $100,952,599 {'Stablecoins': 48.39, 'ETH family': 27.42, 'BTC family': 24.27, 'XAUT': 0.87, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-25 26495642 total $101,640,797 {'Stablecoins': 48.45, 'ETH family': 27.71, 'BTC family': 24.6, 'XAUT': 0.87, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-26 26502817 total $101,508,041 {'Stablecoins': 47.96, 'ETH family': 27.63, 'BTC family': 25.03, 'XAUT': 0.87, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-27 26509993 total $102,696,024 {'Stablecoins': 50.43, 'ETH family': 26.57, 'BTC family': 24.94, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-28 26517182 total $102,079,505 {'Stablecoins': 50.22, 'ETH family': 26.41, 'BTC family': 24.7, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-29 26524358 total $101,079,864 {'Stablecoins': 49.06, 'ETH family': 26.47, 'BTC family': 24.79, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-11-30 26531541 total $101,747,108 {'Stablecoins': 49.55, 'ETH family': 26.9, 'BTC family': 24.55, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-01 26538707 total $103,077,463 {'Stablecoins': 50.59, 'ETH family': 27.72, 'BTC family': 24.02, 'XAUT': 0.73, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-02 26545881 total $102,550,867 {'Stablecoins': 50.45, 'ETH family': 27.83, 'BTC family': 23.52, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-03 26553065 total $102,212,319 {'Stablecoins': 51.96, 'ETH family': 28.71, 'BTC family': 20.8, 'XAUT': 0.73, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-04 26560240 total $97,999,033 {'Stablecoins': 53.9, 'ETH family': 25.29, 'BTC family': 18.03, 'XAUT': 0.77, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-05 26567424 total $95,213,129 {'Stablecoins': 52.37, 'ETH family': 24.23, 'BTC family': 17.84, 'XAUT': 0.77, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-06 26574609 total $96,945,239 {'Stablecoins': 51.33, 'ETH family': 26.1, 'BTC family': 18.74, 'XAUT': 0.77, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-07 26581790 total $98,343,052 {'Stablecoins': 50.96, 'ETH family': 26.4, 'BTC family': 20.21, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-08 26588909 total $102,455,788 {'Stablecoins': 55.28, 'ETH family': 26.09, 'BTC family': 20.31, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-09 26596069 total $105,520,111 {'Stablecoins': 55.12, 'ETH family': 27.84, 'BTC family': 21.78, 'XAUT': 0.78, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-10 26603249 total $104,942,649 {'Stablecoins': 57.22, 'ETH family': 26.69, 'BTC family': 20.29, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-11 26610418 total $103,901,710 {'Stablecoins': 56.17, 'ETH family': 26.79, 'BTC family': 20.18, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-12 26617604 total $104,038,530 {'Stablecoins': 55.83, 'ETH family': 27.03, 'BTC family': 20.42, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-13 26624786 total $103,743,163 {'Stablecoins': 54.96, 'ETH family': 27.49, 'BTC family': 20.53, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-14 26631966 total $102,341,473 {'Stablecoins': 55.66, 'ETH family': 25.93, 'BTC family': 20.01, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-15 26639152 total $102,487,805 {'Stablecoins': 55.85, 'ETH family': 26.26, 'BTC family': 19.61, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-16 26646331 total $102,140,448 {'Stablecoins': 55.8, 'ETH family': 25.79, 'BTC family': 19.81, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-17 26653508 total $104,582,065 {'Stablecoins': 56.23, 'ETH family': 27.35, 'BTC family': 20.23, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-18 26660682 total $105,135,333 {'Stablecoins': 54.54, 'ETH family': 29.04, 'BTC family': 20.79, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-19 26667860 total $106,428,929 {'Stablecoins': 54.31, 'ETH family': 29.99, 'BTC family': 21.37, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-20 26675036 total $107,137,010 {'Stablecoins': 54.84, 'ETH family': 30.49, 'BTC family': 21.04, 'XAUT': 0.76, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-21 26682208 total $104,388,416 {'Stablecoins': 51.52, 'ETH family': 31.12, 'BTC family': 20.99, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-22 26689385 total $103,291,588 {'Stablecoins': 47.44, 'ETH family': 32.73, 'BTC family': 22.37, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-23 26696515 total $101,783,777 {'Stablecoins': 46.73, 'ETH family': 32.37, 'BTC family': 21.93, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-24 26703669 total $103,391,392 {'Stablecoins': 45.34, 'ETH family': 32.67, 'BTC family': 24.62, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-25 26710806 total $105,911,811 {'Stablecoins': 46.7, 'ETH family': 33.36, 'BTC family': 25.09, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-26 26717953 total $104,577,906 {'Stablecoins': 46.78, 'ETH family': 32.32, 'BTC family': 24.72, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-27 26725105 total $104,854,218 {'Stablecoins': 46.32, 'ETH family': 32.82, 'BTC family': 24.95, 'XAUT': 0.75, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+2026-12-28 26732258 total $103,360,125 {'Stablecoins': 44.73, 'ETH family': 32.95, 'BTC family': 24.93, 'XAUT': 0.74, 'DRV': 0.0, 'Strands receipts': 0.0, 'Other': 0.01}
+group share latest: {'Stablecoins': '41.53%', 'ETH family': '32.85%', 'BTC family': '24.87%', 'XAUT': '0.75%', 'DRV': '0.00%', 'Strands receipts': '0.00%', 'Other': '0.01%'}
+rpc calls: 201

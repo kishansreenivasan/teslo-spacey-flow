@@ -4,7 +4,7 @@ Question: since Derive V3 went live (6 Oct 2026), what do options traders post a
 margin? Share of collateral in Derive's Ethereum contracts that is stablecoins
 (USDC, USDT, USDe, sUSDe), ETH family, BTC family, XAUT tokenized gold, DRV.
 
-Status: research and queries written on 29 Dec 2026. **No query has been run.**
+Status: the Dune queries are still not run, but `derive_rpc.py` read the same data from an Ethereum RPC on 29 Dec 2026: see `../results.md` and `out/`. Earlier note:
 This container cannot reach Dune, any Ethereum RPC, or api.derive.xyz (blocked by
 network policy). There are no output numbers in this folder.
 
