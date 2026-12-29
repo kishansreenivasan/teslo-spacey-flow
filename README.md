@@ -5,7 +5,7 @@ An interactive flow diagram of a cash-or-stock acquisition for holders of a toke
 - **Interactive page** https://kishansreenivasan.github.io/teslo-spacey-flow/
 - **One-page diagram (A3)** [flow-diagram.pdf](flow-diagram.pdf)
 
-The homepage has the ten-step route, a payout calculator and the main decisions. Behind it are a full view with one lane per actor, a step-by-step walk for each actor, and the written description. It is one HTML file that loads nothing from outside.
+The homepage has the ten-step route, the actors and the documents. Behind it are a full view with one lane per actor, a step-by-step walk for each actor with a payout calculator for the investor, the written description and the AI log. It is one HTML file that loads nothing from outside.
 
 ## Change it
 

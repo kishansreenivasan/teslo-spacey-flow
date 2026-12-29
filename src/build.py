@@ -203,7 +203,7 @@ payload = json.dumps(dict(
     boxes=[{k: b.get(k) for k in ("id", "step", "lane", "c", "c1", "label", "full", "why", "ref", "key", "time", "mock", "x", "y", "w", "h")} for b in D.BOXES],
     arrows=[{k: a[k] for k in ("frm", "to", "label", "key")} for a in D.ARROWS], W=W, H=H), ensure_ascii=False).replace("</", "<\\/")
 page = (SRC / "page.html").read_text()
-for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Geist.woff2"), F2=font("GeistMono.woff2"), PHONE=phone, GRID=grid, WRONG=wrong, PAUSES=pauses, DESC=desc, MOCKS=(SRC / "mocks.html").read_text(),
+for k, v in dict(HOME=home, HOMECSS=(SRC / "home.css").read_text(), F1=font("Geist.woff2"), F2=font("GeistMono.woff2"), PHONE=phone, GRID=grid, WRONG=wrong, PAUSES=pauses, DESC=desc, AILOG=ailog, MOCKS=(SRC / "mocks.html").read_text(),
                  DATA=payload, W=str(W)).items():
     page = page.replace(f"%%{k}%%", v)
 assert "%%" not in page

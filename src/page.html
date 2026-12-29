@@ -106,7 +106,7 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 .side{display:contents}
 @media print{.side{display:block}}
 </style></head><body>
-<header class="bar"><a class="home" href="#">Teslo × SpaceY</a><button id="open-desc">Description</button><button id="theme" aria-label="Switch between light and dark">Dark</button><a class="pill out" href="flow-diagram.pdf" target="_blank" rel="noopener">Download PDF</a><a class="pill pri" href="#full" id="nav-full">Start the flow</a></header>
+<header class="bar"><a class="home" href="#">Teslo × SpaceY</a><button id="open-desc">Description</button><button id="open-log" data-doc="ailog">AI log</button><button id="theme" aria-label="Switch between light and dark">Dark</button><a class="pill out" href="flow-diagram.pdf" target="_blank" rel="noopener">Download PDF</a><a class="pill pri" href="#full" id="nav-full">Start the flow</a></header>
 <main>
 %%HOME%%
 <section id="full" hidden>
@@ -142,8 +142,8 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 </section>
 </main>
 <aside class="drawer" id="drawer" aria-label="Step details" tabindex="-1" hidden></aside>
-<dialog id="docs" aria-label="Documents"><div class="dh"><b>Description</b><a id="orig" target="_blank" rel="noopener">Open as PDF</a><button class="x" id="docx" aria-label="Close">×</button></div>
-<article class="doc" id="doc-description">%%DESC%%</article></dialog>
+<dialog id="docs" aria-label="Documents"><div class="dh"><b id="doct">Description</b><a id="orig" target="_blank" rel="noopener">Open as PDF</a><button class="x" id="docx" aria-label="Close">×</button></div>
+<article class="doc" id="doc-description">%%DESC%%</article><article class="doc" id="doc-ailog" hidden>%%AILOG%%</article></dialog>
 %%MOCKS%%
 <script type="application/json" id="data">%%DATA%%</script>
 <script>
@@ -151,7 +151,7 @@ dialog[open]{animation:in .15s}dialog::backdrop{background:#0007}
 const $=i=>document.getElementById(i),D=JSON.parse($('data').textContent),root=document.documentElement;
 const box=Object.fromEntries(D.boxes.map(b=>[b.id,b])),lane=Object.fromEntries(D.lanes.map(l=>[l.id,l]));
 const steps=l=>D.boxes.filter(b=>b.lane===l),link=b=>`#${b.lane}/${steps(b.lane).indexOf(b)+1}`;
-const ORIG={description:'docs/description.pdf'};
+const ORIG={description:'docs/description.pdf',ailog:'docs/ai-log.pdf'};
 let who=0,zoomed=false,last=null,cur=null;
 const ins=b=>D.arrows.flatMap(a=>a.to.includes(b.id)?a.frm.map(f=>[box[f],a]):[]),outs=b=>D.arrows.flatMap(a=>a.frm.includes(b.id)?a.to.map(t=>[box[t],a]):[]);
 const hands=(b,href)=>{const f=(l,arrow,w)=>l.map(([o,a])=>`<a class="${a.key?'k':''}" href="${href(o)}">${arrow} ${w} ${lane[o.lane].name}<i>${a.label}</i></a>`).join('');const i=ins(b),o=outs(b);
@@ -185,7 +185,7 @@ function walk(l,n){const S=steps(l),b=S[n-1];cur=[l,n];const i=D.lanes.findIndex
  if(b.mock)$('mock').append($('mock-'+b.mock).content.cloneNode(true))}
 
 function docs(d,ref){for(const k in ORIG){$('doc-'+k).hidden=k!==d}
- $('orig').href=ORIG[d];if(!$('docs').open)$('docs').showModal();$('docs').scrollTop=0;if(ref){const h=$(d+'-'+ref);$('docs').scrollTop=h.offsetTop-76}}
+ $('orig').href=ORIG[d];$('doct').textContent=d==='ailog'?'AI log':'Description';if(!$('docs').open)$('docs').showModal();$('docs').scrollTop=0;if(ref){const h=$(d+'-'+ref);$('docs').scrollTop=h.offsetTop-76}}
 
 function route(){const [a,b]=location.hash.slice(1).split('/');const actor=lane[a];cur=null;closeDrawer();
  $('home').hidden=a==='full'||!!actor;$('full').hidden=a!=='full';$('actor').hidden=!actor;
