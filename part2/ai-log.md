@@ -2,29 +2,30 @@
 
 ## Links to my conversations
 
-I used Claude, one agent per job, on Opus 5.5, with a session on my own laptop for the data pulls. [Chat history link to add]
+I used Claude, one agent per job, on Opus 5.5, with a session on my own laptop for the data pulls. The chat history [link] shows how the agents worked and the key exchanges.
 
 ## The context I gave it
 
-I pasted Part 2 of the brief as it was, with my interests, onchain options (Derive, Paradex) and stock perps on trade.xyz. Later I added the news of the 29 December court halt on single-stock perps, which became the question. My rules were ideas on their merits, no recommendation, and Part 1 left untouched. The reviewer saw only the brief, the code and the results.
+I pasted Part 2 of the brief as it was, with my interests, onchain options on Derive and Paradex and stock perps on trade.xyz. Later I added the 29 December court halt, which became the question. My rules were ideas on their merits, no recommendation, and Part 1 left untouched. Each reviewer saw only the brief, the code and the results.
 
 ## Where AI got it wrong and how I noticed
 
-- It ranked ideas by how well they flattered Securitize. I rejected that and asked for ideas on merit.
+- It ranked ideas by how well they fit Securitize. I rejected that and asked for ideas on merit.
 - It read correlation and hit rate as evidence. The reviewer showed both are built in, 0.48 by chance against 0.49 observed.
-- It told me "a fifth of the move is priced in by Sunday". The reviewer showed that number is a variance share.
-- It assumed Dune's ready-made Hyperliquid tables were free. Dune's docs say they are paid.
-- It expected about 50 weekends of data. The endpoint keeps only 5,000 candles, so about 30 per hour.
+- It said a fifth of the move was priced in by Sunday. The reviewer showed that number is a share of variance.
+- It wrote that the weekend price was right by Sunday. A second reviewer showed the test only proves it was not undone.
+- It assumed Dune's Hyperliquid tables were free. Dune's docs say they are paid.
+- It expected about 50 weekends of hourly data. The endpoint keeps 5,000 candles, about 30 weekends.
 - It typed a price-feed address from memory. The script's onchain name check stopped the run.
-- It read empty answers from a node as zero, a fake $31M drop. The crash exposed it.
+- In the Derive study I dropped, it read empty node replies as zero, a fake $31M drop. The crash exposed it.
 
 ## What I decided myself
 
-- The question, prompted by the court halt, of price discovery or retail noise.
+- The question, prompted by the court halt.
 - The weekend study over Derive margin, after seeing first results for both.
-- An independent review against the brief before calling it done.
-- Perps, not tokenized shares, a choice I defend as the ruling's own subject.
-- One repo and one link for both parts, without touching Part 1.
+- Independent reviews against the brief before calling it done.
+- Perps, not tokenized shares, because they are what the court ruled on.
+- One repository and one link for both parts, without touching Part 1.
 
 ## Time spent and what I would do differently
 
