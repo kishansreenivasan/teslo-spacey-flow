@@ -11,9 +11,9 @@ so raw responses are cached and merged on disk; repeated runs grow the history.
 Standard library only (Python 3.9+; on Windows also `pip install tzdata`).
 
 Usage:
-    python weekend.py                      # fetch, analyse, write site/index.html
-    python weekend.py --offline            # use cache/ only
-    python weekend.py --coins xyz:XYZ100,xyz:SP500 --intervals 1h,2h
+    python3 weekend.py                      # fetch, analyse, write site/index.html
+    python3 weekend.py --offline            # use cache/ only
+    python3 weekend.py --coins xyz:XYZ100,xyz:SP500 --intervals 1h,2h
 """
 from __future__ import annotations
 
@@ -427,7 +427,7 @@ CONCLUSION_HTML = (
     "held when real prices came back. Scores −0.08, −0.08 and 0.06, near 0.</p>"
     "<p><strong>The reopen adds news, not a correction.</strong> The first hour moves the price about as much again "
     "(0.22% against 0.23% on the US 100), but in no set direction.</p>"
-    "<p><strong>Single stocks are close behind.</strong> NVIDIA keeps about four fifths of its weekend move (−0.22). "
+    "<p><strong>NVIDIA is close behind.</strong> It keeps about four fifths of its weekend move (−0.22). "
     "It is the product the court halted, so it is where I would look next.</p>"
     "<p><strong>Next.</strong> Does the real market follow the perps? That needs the CME price beside the chain data.</p>")
 
@@ -469,7 +469,7 @@ CHOICES_HTML = (
 
 SOURCE_HTML = (
     "<h2>Data and checks</h2><ul>"
-    "<li>Every price is an hourly candle from Hyperliquid's public endpoint, built by its nodes from the trades on its chain.<sup>4</sup> "
+    "<li>Every price is a one-hour or two-hour candle from Hyperliquid's public endpoint, built by its nodes from the trades on its chain.<sup>4</sup> "
     "The raw replies are in the repository, so every number rebuilds offline.</li>"
     "<li>One candle matches the trade.xyz chart exactly, the US 100 at 4 pm UTC on 21 December 2026, at 27,816.</li>"
     "<li>A second AI agent re-ran the study and got identical output. 13 tests cover the calendar and candle picking.</li>"
@@ -477,9 +477,12 @@ SOURCE_HTML = (
     "<h2>Limits</h2><ul>"
     "<li>Synthetic perps that track real assets, one venue, one year, 30 to 46 weekends per market.</li>"
     "<li>I read the real price through the perp an hour after the reopen, not from CME, which is off chain. "
-    "If the perp took longer to catch up, the score would look closer to 0.</li></ul>"
+    "If the perp took longer to catch up, the score would look closer to 0.</li>"
+    "<li>Before March 2026 only two-hour candles remain, so the first hour is a two-hour window there. "
+    "Using hourly weekends alone gives the same answer. March to May 2026 is missing, because two-hour candles "
+    "cannot isolate the reopen in summer time.</li></ul>"
     "<h2>Run it yourself</h2>"
-    "<p>In <code>part2/weekend</code>, <code>python weekend.py --offline --intervals 1h,2h</code> rebuilds this page. "
+    "<p>In <code>part2/weekend</code>, <code>python3 weekend.py --offline --intervals 1h,2h</code> rebuilds this page. "
     "Python 3.9 or newer, nothing to install.</p>")
 
 
@@ -536,6 +539,7 @@ def ai_log_html():
     out, inlist = [], False
     def inline(t):
         t = esc(t)
+        t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
         return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     for ln in lines:
         if ln.startswith("- "):
@@ -632,7 +636,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
 <div class="tile"><b>{len(results)}</b><span>markets, the US 100 index, the S&amp;P 500, gold and NVIDIA</span></div>
-<div class="tile"><b>{sum(it[4] for it in items)}</b><span>weekends tested</span></div>
+<div class="tile"><b>{sum(it[4] for it in items)}</b><span>market weekends, over 46 calendar weekends</span></div>
 <div class="tile"><b>0</b><span>weekends near trade.xyz’s price cap</span></div>
 </div>
 {TEST_HTML}

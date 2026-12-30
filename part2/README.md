@@ -10,9 +10,9 @@ Python 3.9 or newer, standard library only.
 
 ```bash
 cd part2/weekend
-python weekend.py --offline --intervals 1h,2h   # rebuild the page from the saved data
-python weekend.py --intervals 1h,2h             # fetch fresh candles first
-python -m unittest test_weekend.py              # run the tests
+python3 weekend.py --offline --intervals 1h,2h   # rebuild the page from the saved data
+python3 weekend.py --intervals 1h,2h             # fetch fresh candles first
+python3 -m unittest test_weekend.py              # run the tests
 ```
 
 ## Data
