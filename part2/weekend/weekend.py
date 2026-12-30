@@ -624,7 +624,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 @media (max-width:860px){{.hero{{grid-template-columns:1fr;padding:56px 32px}} .answer{{grid-template-columns:1fr}}}}
 @media (max-width:600px){{.hero{{margin:8px;padding:40px 20px;border-radius:16px}} .viz-root{{padding:0 20px 56px}} .tiles,.panels{{grid-template-columns:1fr;gap:12px}} .panel{{padding:14px}} .chart,.chart svg{{overflow:visible}} .chart .rowlab{{font-size:19px}} .chart .tick{{font-size:17px}} .chart .reflab{{font-size:17px}} .chart .val{{font-size:20px}} .chart .axis{{font-size:15px}} .bar .back{{padding:11px 14px}}}}
 </style><script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch{{}}</script></head><body>
-<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><button id="open-log" class="back">AI log</button><a class="back" href="{esc(REPO_URL)}" target="_blank" rel="noopener">Repository</a><button id="theme" class="back" aria-label="Switch between light and dark">Dark</button><a class="back" href="../../../">Both parts</a></span></header>
+<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><button id="open-log" class="back">AI log</button><a class="back" href="{esc(REPO_URL)}" target="_blank" rel="noopener">Repository</a><button id="theme" class="back" aria-label="Switch between light and dark">Dark</button><a class="back" href="../../../">Home</a></span></header>
 <main><div class="hero"><div><h1>Weekend stock perps, price discovery or noise?</h1>
 <p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p></div>
 {WHY_HTML}</div>
