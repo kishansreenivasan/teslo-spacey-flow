@@ -568,7 +568,7 @@ def render_html(results: dict, meta: dict) -> str:
 :root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--surface-1);color:var(--text-primary);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}}
 .bar{{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 max(16px,2vw);background:var(--surface-1);border-bottom:1px solid var(--grid)}}
-.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}}
+.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}} .bar .right{{display:flex;gap:8px}} .bar button.back{{background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}}
 :focus-visible{{outline:3px solid var(--series-1);outline-offset:3px}}
 .hero{{margin:12px;border-radius:20px;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 64px;align-items:end;padding:clamp(56px,8vw,112px) max(32px,calc((100vw - 1064px)/2));background:radial-gradient(max(1100px,85vw) 900px at 100% 0,#285de1 0,#1f4bbe 18%,#163177 40%,#0b1a45 66%,#03060d 100%),#03060d}}
 .hero p{{margin:0;color:#d5dff5;font-size:17px}} .hero .sub{{margin-top:22px}}
@@ -594,7 +594,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 @media (max-width:860px){{.hero{{grid-template-columns:1fr;padding:56px 32px}} .answer{{grid-template-columns:1fr}}}}
 @media (max-width:600px){{.hero{{margin:8px;padding:40px 20px;border-radius:16px}} .viz-root{{padding:0 20px 56px}} .tiles,.panels{{grid-template-columns:1fr;gap:12px}} .panel{{padding:14px}} .chart,.chart svg{{overflow:visible}} .chart .rowlab{{font-size:19px}} .chart .tick{{font-size:17px}} .chart .reflab{{font-size:17px}} .chart .val{{font-size:20px}} .chart .axis{{font-size:15px}} .bar .back{{padding:11px 14px}}}}
 </style><script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch{{}}</script></head><body>
-<header class="bar"><a href="#">Weekend stock perps</a><a class="back" href="../../../">Both parts</a></header>
+<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><button id="theme" class="back" aria-label="Switch between light and dark">Dark</button><a class="back" href="../../../">Both parts</a></span></header>
 <main><div class="hero"><div><h1>Weekend stock perps, price discovery or noise?</h1>
 <p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p></div>
 {WHY_HTML}</div>
@@ -641,7 +641,9 @@ and the mark is held within ±1/max leverage of the last real price (US 100 3.5%
 {''.join(trows)}</table></div></details>
 <h2>Sources</h2><ol class="src">{sources}</ol>
 <footer>Code, raw data and run instructions at <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
-</div></main></body></html>"""
+</div></main>
+<script>const root=document.documentElement,btn=document.getElementById('theme'),dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,name=()=>btn.textContent=dark()?'Light':'Dark';
+btn.onclick=()=>{{root.dataset.theme=dark()?'light':'dark';try{{localStorage.setItem('theme',root.dataset.theme)}}catch{{}}name()}};name();</script></body></html>"""
 
 
 REPO_URL = "https://github.com/kishansreenivasan/teslo-spacey-flow/tree/main/part2"
