@@ -11,9 +11,9 @@ so raw responses are cached and merged on disk; repeated runs grow the history.
 Standard library only (Python 3.9+; on Windows also `pip install tzdata`).
 
 Usage:
-    python weekend.py                      # fetch, analyse, write site/index.html
-    python weekend.py --offline            # use cache/ only
-    python weekend.py --coins xyz:XYZ100,xyz:SP500 --intervals 1h,2h
+    python3 weekend.py                      # fetch, analyse, write site/index.html
+    python3 weekend.py --offline            # use cache/ only
+    python3 weekend.py --coins xyz:XYZ100,xyz:SP500 --intervals 1h,2h
 """
 from __future__ import annotations
 
@@ -427,7 +427,7 @@ CONCLUSION_HTML = (
     "held when real prices came back. Scores −0.08, −0.08 and 0.06, near 0.</p>"
     "<p><strong>The reopen adds news, not a correction.</strong> The first hour moves the price about as much again "
     "(0.22% against 0.23% on the US 100), but in no set direction.</p>"
-    "<p><strong>Single stocks are close behind.</strong> NVIDIA keeps about four fifths of its weekend move (−0.22). "
+    "<p><strong>NVIDIA is close behind.</strong> It keeps about four fifths of its weekend move (−0.22). "
     "It is the product the court halted, so it is where I would look next.</p>"
     "<p><strong>Next.</strong> Does the real market follow the perps? That needs the CME price beside the chain data.</p>")
 
@@ -469,7 +469,7 @@ CHOICES_HTML = (
 
 SOURCE_HTML = (
     "<h2>Data and checks</h2><ul>"
-    "<li>Every price is an hourly candle from Hyperliquid's public endpoint, built by its nodes from the trades on its chain.<sup>4</sup> "
+    "<li>Every price is a one-hour or two-hour candle from Hyperliquid's public endpoint, built by its nodes from the trades on its chain.<sup>4</sup> "
     "The raw replies are in the repository, so every number rebuilds offline.</li>"
     "<li>One candle matches the trade.xyz chart exactly, the US 100 at 4 pm UTC on 21 December 2026, at 27,816.</li>"
     "<li>A second AI agent re-ran the study and got identical output. 13 tests cover the calendar and candle picking.</li>"
@@ -477,9 +477,12 @@ SOURCE_HTML = (
     "<h2>Limits</h2><ul>"
     "<li>Synthetic perps that track real assets, one venue, one year, 30 to 46 weekends per market.</li>"
     "<li>I read the real price through the perp an hour after the reopen, not from CME, which is off chain. "
-    "If the perp took longer to catch up, the score would look closer to 0.</li></ul>"
+    "If the perp took longer to catch up, the score would look closer to 0.</li>"
+    "<li>Before March 2026 only two-hour candles remain, so the first hour is a two-hour window there. "
+    "Using hourly weekends alone gives the same answer. March to May 2026 is missing, because two-hour candles "
+    "cannot isolate the reopen in summer time.</li></ul>"
     "<h2>Run it yourself</h2>"
-    "<p>In <code>part2/weekend</code>, <code>python weekend.py --offline --intervals 1h,2h</code> rebuilds this page. "
+    "<p>In <code>part2/weekend</code>, <code>python3 weekend.py --offline --intervals 1h,2h</code> rebuilds this page. "
     "Python 3.9 or newer, nothing to install.</p>")
 
 
@@ -536,6 +539,7 @@ def ai_log_html():
     out, inlist = [], False
     def inline(t):
         t = esc(t)
+        t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank" rel="noopener">\1</a>', t)
         return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     for ln in lines:
         if ln.startswith("- "):
@@ -598,7 +602,7 @@ def render_html(results: dict, meta: dict) -> str:
 :root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--surface-1);color:var(--text-primary);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}}
 .bar{{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 max(16px,2vw);background:var(--surface-1);border-bottom:1px solid var(--grid)}}
-.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}} .bar .right{{display:flex;gap:8px}} dialog{{border:0;padding:0;margin:0 0 0 auto;width:min(720px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;background:var(--surface-1);color:var(--text-primary);overflow:auto}} dialog::backdrop{{background:#0007}} .dh{{position:sticky;top:0;display:flex;align-items:center;gap:16px;padding:16px 28px;background:var(--surface-1);border-bottom:1px solid var(--grid)}} .dh b{{flex:1}} .dh .x{{background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer}} .doc{{padding:8px 28px 48px;max-width:70ch}} .doc h2{{margin:24px 0 8px}} .doc h3{{font-size:19px;font-weight:500;margin:28px 0 8px}} .doc ul{{padding-left:20px}} .bar .right .back{{white-space:nowrap;display:inline-flex;align-items:center}} @media (max-width:600px){{.bar>a:first-child{{display:none}} .bar{{justify-content:flex-end}} .bar .right .back{{padding:9px 12px;font-size:13px}} .bar .right{{gap:6px}}}} .bar button.back{{background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}}
+.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}} .bar .right{{display:flex;align-items:center;gap:4px}} dialog{{border:0;padding:0;margin:0 0 0 auto;width:min(720px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;background:var(--surface-1);color:var(--text-primary);overflow:auto}} dialog::backdrop{{background:#0007}} .dh{{position:sticky;top:0;display:flex;align-items:center;gap:16px;padding:16px 28px;background:var(--surface-1);border-bottom:1px solid var(--grid)}} .dh b{{flex:1}} .dh .x{{background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer}} .doc{{padding:8px 28px 48px;max-width:70ch}} .doc h2{{margin:24px 0 8px}} .doc h3{{font-size:19px;font-weight:500;margin:28px 0 8px}} .doc ul{{padding-left:20px}} .bar .right .back{{white-space:nowrap;display:inline-flex;align-items:center}} @media (max-width:600px){{.bar>a:first-child{{display:none}} .bar{{justify-content:flex-end}} .bar .nav{{padding:10px 7px;font-size:14px}} .bar .pill{{padding:11px 14px;margin-left:2px}}}} .bar .nav{{background:none;border:0;padding:10px 12px;border-radius:8px;color:inherit;font:inherit;font-size:15px;font-weight:400;cursor:pointer;white-space:nowrap}} .bar .nav:hover{{background:var(--surface-2)}} .bar .pill{{margin-left:6px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px;white-space:nowrap}} .bar .pill:hover{{border-color:currentColor}}
 :focus-visible{{outline:3px solid var(--series-1);outline-offset:3px}}
 .hero{{margin:12px;border-radius:20px;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 64px;align-items:end;padding:clamp(56px,8vw,112px) max(32px,calc((100vw - 1064px)/2));background:radial-gradient(max(1100px,85vw) 900px at 100% 0,#285de1 0,#1f4bbe 18%,#163177 40%,#0b1a45 66%,#03060d 100%),#03060d}}
 .hero p{{margin:0;color:#d5dff5;font-size:17px}} .hero .sub{{margin-top:22px}}
@@ -624,7 +628,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 @media (max-width:860px){{.hero{{grid-template-columns:1fr;padding:56px 32px}} .answer{{grid-template-columns:1fr}}}}
 @media (max-width:600px){{.hero{{margin:8px;padding:40px 20px;border-radius:16px}} .viz-root{{padding:0 20px 56px}} .tiles,.panels{{grid-template-columns:1fr;gap:12px}} .panel{{padding:14px}} .chart,.chart svg{{overflow:visible}} .chart .rowlab{{font-size:19px}} .chart .tick{{font-size:17px}} .chart .reflab{{font-size:17px}} .chart .val{{font-size:20px}} .chart .axis{{font-size:15px}} .bar .back{{padding:11px 14px}}}}
 </style><script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch{{}}</script></head><body>
-<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><button id="open-log" class="back">AI log</button><a class="back" href="{esc(REPO_URL)}" target="_blank" rel="noopener">Repository</a><button id="theme" class="back" aria-label="Switch between light and dark">Dark</button><a class="back" href="../../../">Home</a></span></header>
+<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><a class="nav" href="../../../">Home</a><button id="open-log" class="nav">AI log</button><button id="theme" class="nav" aria-label="Switch between light and dark">Dark</button><a class="pill" href="{esc(REPO_URL)}" target="_blank" rel="noopener">Repository</a></span></header>
 <main><div class="hero"><div><h1>Weekend stock perps, price discovery or noise?</h1>
 <p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p></div>
 {WHY_HTML}</div>
@@ -632,7 +636,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
 <div class="tile"><b>{len(results)}</b><span>markets, the US 100 index, the S&amp;P 500, gold and NVIDIA</span></div>
-<div class="tile"><b>{sum(it[4] for it in items)}</b><span>weekends tested</span></div>
+<div class="tile"><b>{sum(it[4] for it in items)}</b><span>market weekends, over 46 calendar weekends</span></div>
 <div class="tile"><b>0</b><span>weekends near trade.xyz’s price cap</span></div>
 </div>
 {TEST_HTML}
