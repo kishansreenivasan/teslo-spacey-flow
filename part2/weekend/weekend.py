@@ -421,37 +421,66 @@ DEFAULT_CONCLUSION = (
     "real prices came back on Sunday evening, so weekend trading there looks like small but genuine price discovery. "
     "The single stock, NVDA, partly snaps back (about a fifth of its weekend move). The data says nothing about who trades or how they fare.")
 CONCLUSION_HTML = (
-    "<p><strong>Mostly information, not noise.</strong> For the US 100 index, S&amp;P 500 and gold perps, the weekend move "
-    "was not undone when real prices came back on Sunday evening. Their scores sit near 0, far from the −1 that noise would give.</p>"
-    "<p><strong>The single stock is noisier.</strong> NVDA gives back about a fifth of its weekend move in the first hour. "
-    "Single-stock perps are exactly what the court halted on US venues, so that is where I would look next, with more weekends.</p>"
-    "<p class=\"muted\">Small samples, one venue, one year. The data says nothing about who trades or how they fare.</p>")
+    "<p><strong>Weekend perp prices are real information.</strong> For the US 100, S&amp;P 500 and gold perps, the weekend "
+    "move was not undone when real prices returned on Sunday evening. Their scores are −0.08, −0.08 and 0.06, close to 0 and "
+    "far from the −1 that noise would give. So on a Saturday the perp price is a better estimate of where the market will "
+    "reopen than Friday’s close.</p>"
+    "<p><strong>It is an estimate, not the answer.</strong> The reopen hour still moves the price about as much again, in a "
+    "direction the weekend did not predict. On the US 100 a typical weekend move is 0.23% and a typical reopen move 0.22%.</p>"
+    "<p><strong>The single stock is the weak spot.</strong> NVIDIA gives back about a fifth of its weekend move in the first "
+    "hour (−0.22, range −0.46 to −0.05). The index and gold perps behave like price discovery, and the one single-stock perp, "
+    "the product the court halted, is the noisiest of the four. One stock and 46 weekends cannot settle it, but it is where I "
+    "would look first if US venues bring single-stock perps back.</p>"
+    "<p><strong>Next.</strong> I would turn the question around and ask whether the real market follows the perps, so that "
+    "the Sunday futures open moves toward the weekend perp price. That needs the CME price beside the chain data, and more single stocks.</p>")
 
 WHY_HTML = (
-    "<p>On 29 December 2026 a federal judge in New York, Lorna Schofield, halted the CFTC’s approval of single-stock "
-    "perpetual futures on Kalshi, Coinbase Derivatives and Bitnomial, partly over risks to retail traders.<sup>1</sup> "
-    "Perps on the same stocks keep trading on Hyperliquid, which the order does not reach, and they trade through the "
-    "weekend when the stock market is shut. That made me ask whether those weekend prices tell us anything, or are just noise.</p>")
+    "<p>On 29 December 2026 Judge Lorna Schofield in New York halted the CFTC’s approval of single-stock perps on Kalshi, "
+    "Coinbase Derivatives and Bitnomial, partly over risks to retail traders.<sup>1</sup> The same kind of perps keep trading "
+    "on Hyperliquid, which the order does not reach, and they trade through the weekend while the stock market is shut. "
+    "I wanted to know whether those weekend prices mean anything.</p>")
 
 CHOICES_HTML = (
     "<h2>The choices I made</h2><ul>"
-    "<li><strong>The test.</strong> I first compared the weekend move with the Friday-to-Monday move. I dropped it, "
-    "because the Monday move contains the weekend move, so the two correlate even if the weekend knows nothing. "
-    "I chose to ask whether the weekend move is undone once real prices return. Noise snaps back and information stays.</li>"
-    "<li><strong>When to check.</strong> I considered Monday’s open, but by then the futures have traded all Sunday night. "
-    "I chose the first hour after real pricing returns on Sunday evening, so little new news gets in. The cost is a short window.</li>"
-    "<li><strong>The weekend window.</strong> I start it when outside pricing stops on Friday (17:00 ET for indices and "
-    "gold, 20:00 ET for NVDA), not at the 16:00 stock close, so futures and after-hours trading do not leak in. "
-    "Starting at 16:00 gives the same picture.</li>"
-    "<li><strong>Perps, not tokenized shares.</strong> These are synthetic RWA perps, the category Dune and DefiLlama "
-    "track as RWA.<sup>2,3</sup> They give price exposure to stocks and gold, not ownership. I chose them because they "
-    "trade all weekend with real depth, and because they are what the ruling is about.</li>"
-    "<li><strong>The data.</strong> I used Hyperliquid’s public endpoint, which serves its chain’s trades as hourly "
-    "candles, instead of running my own node. It is free and needs no key. The cost is that it keeps only the latest "
-    "5,000 candles, so the sample is about a year.</li>"
-    "<li><strong>What I left out.</strong> Who trades and whether they lose money, which is the court’s real concern. "
-    "A comparison with the CME futures print, which is off chain. And tokenized shares, which trade too thinly at weekends to test.</li>"
+    "<li><strong>The test.</strong> My first test compared the weekend move with the Friday-to-Monday move. I dropped it "
+    "because the second contains the first, so they correlate even if the weekend knows nothing. I ask instead whether the "
+    "weekend move is undone once real prices return.</li>"
+    "<li><strong>When to check.</strong> By Monday’s open, futures have traded all Sunday night. So I check the first hour "
+    "after real pricing returns on Sunday evening. The cost is a short window.</li>"
+    "<li><strong>The weekend window.</strong> It starts when outside pricing stops on Friday, at 5 pm ET for the indices and "
+    "gold and 8 pm ET for NVIDIA. Starting at the 4 pm close would let futures and after-hours trading in. It gives the same picture anyway.</li>"
+    "<li><strong>Perps, not tokenized shares.</strong> Dune and DefiLlama both list these as RWA perps.<sup>2,3</sup> They give "
+    "price exposure, not ownership. I chose them because they trade all weekend with real depth, and because they are what the court ruled on.</li>"
+    "<li><strong>The data.</strong> I used Hyperliquid’s public info endpoint, not my own node. It is free and needs no key. "
+    "It keeps only the latest 5,000 candles, so I have about a year.</li>"
+    "<li><strong>What I left out.</strong> Who trades and whether they lose money. The CME price at the reopen, because it is "
+    "off chain. Tokenized shares, because they barely trade at weekends.</li>"
     "</ul>")
+
+SOURCE_HTML = (
+    "<h2>Where each number comes from</h2>"
+    "<p>Every price is the last trade in an hourly candle from Hyperliquid’s public info endpoint, the node API its own app "
+    "uses.<sup>4</sup> The trades are on Hyperliquid’s chain, and its nodes build the candles from them. The raw replies are "
+    "saved in the repository, so every number rebuilds offline.</p>"
+    "<p>Times are US Eastern with clock changes handled. Holidays and early closes are from NYSE’s calendar.<sup>8</sup> "
+    "trade.xyz’s weekend pricing rules and price cap are from its docs.<sup>5,6,7</sup></p>"
+    "<h2>How I checked it</h2><ul>"
+    "<li>No hour is missing in any file. Every candle’s high and low contain its open and close.</li>"
+    "<li>I checked the weekend times by hand for the US 100 from October to December 2026, across the clock change and the early closes.</li>"
+    "<li>A second AI agent that had not built the study re-ran it, got identical output and recomputed the main numbers with its own code.</li>"
+    "<li>On the trade.xyz chart, the US 100 hour ending 4 pm UTC on 21 December 2026 closes at 27,816, the same as my data.</li>"
+    "<li>13 offline tests cover the calendar, the clock changes and which candle is picked.</li></ul>"
+    "<h2>Limits</h2><ul>"
+    "<li>These are synthetic perps, not tokenized securities.</li>"
+    "<li>30 to 46 weekends per market, one venue, one year. The US 100 and S&amp;P 500 are nearly the same bet, so I count them as one result.</li>"
+    "<li>I never see the CME price at the reopen, only the perp an hour later. If the perp lagged, its score would look closer to 0 than it is.</li>"
+    "<li>Before June 2026 there are only 2-hour candles, which can move a weekend time by an hour. Keeping only exact times changes little.</li>"
+    "<li>Measured to Monday late morning instead, the results are too noisy to call either way.</li>"
+    "<li>NVIDIA rose 33.6% from Friday to Monday on 23 November 2026. The trade.xyz chart shows the same move. It falls after the reopen hour, so it does not touch the main test.</li></ul>"
+    "<h2>Run it yourself</h2>"
+    "<p>Python 3.9 or newer, nothing to install. In <code>part2/weekend</code>, <code>python weekend.py --offline --intervals 1h,2h</code> "
+    "rebuilds this page from the saved data. Leave out <code>--offline</code> to fetch fresh candles first. "
+    "<code>python -m unittest test_weekend.py</code> runs the tests.</p>")
 
 
 def dotwhisker_svg(items):
@@ -546,26 +575,27 @@ details{{border-top:1px solid var(--grid);padding:12px 0}} summary{{cursor:point
 footer{{margin-top:40px;color:var(--text-secondary);font-size:14px}}
 </style></head><body><main class="viz-root">
 <h1>Weekend stock perps, price discovery or noise?</h1>
-<p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}. Data from Hyperliquid's public chain endpoint.</p>
+<p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p>
 {WHY_HTML}
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
-<div class="tile"><b>{len(results)}</b><span>markets, two indices, gold and one stock</span></div>
-<div class="tile"><b>{total_weekends}</b><span>market-weekends analysed</span></div>
-<div class="tile"><b>0</b><span>weekends that hit the price cap</span></div>
+<div class="tile"><b>{len(results)}</b><span>markets, the US 100 index, the S&amp;P 500, gold and NVIDIA</span></div>
+<div class="tile"><b>{sum(it[4] for it in items)}</b><span>weekends tested, out of {total_weekends} in the data</span></div>
+<div class="tile"><b>0</b><span>weekends near trade.xyz’s price cap</span></div>
 </div>
-<h2>The result. Is the weekend move undone at the reopen?</h2>
-<p class="muted">Each market gets one score, how much of the weekend move the first hour after reopen takes back.
-−1 means all of it (noise). 0 means none (information). Hover a row for the numbers.</p>
+<h2>Is the weekend move undone when real prices return?</h2>
+<p class="muted">One score per market. It is how much of the weekend move the first hour after Sunday’s reopen takes back.
+A score of −1 means all of it, which is what noise would do. A score of 0 means none. The bars show the 95% range.</p>
 {dotwhisker_svg(items)}
 {CHOICES_HTML}
 <h2>Every weekend</h2>
-<p class="muted">Each dot is one weekend. Across is the perp move while only the perp trades. Up is the move in the first hour after real
-prices return. Noise would line dots up along the −1 diagonal. Information leaves a flat cloud around 0. Hollow dots are long weekends.</p>
+<p class="muted">Each dot is one weekend. Across is the weekend move. Up is the move in the first hour after the reopen.
+Noise would put the dots on a line falling at −1. Information gives a flat cloud. Hollow dots are long weekends.</p>
 <div class="panels">{''.join(panels)}</div>
+{SOURCE_HTML}
 <h2>Details</h2>
 <details><summary>Full results and robustness checks</summary><div class="scroll">
-<table><tr><th>Market</th><th>n</th><th>slope [95%]</th><th>corr</th><th>weekend from Fri 16:00 close</th><th>to Monday 11:00 ET</th><th>from 30 Apr 2026 only</th><th>exact Friday anchor only</th></tr>
+<table><tr><th>Market</th><th>n</th><th>slope [95%]</th><th>corr</th><th>weekend from Fri 4 pm close</th><th>to Monday 11 am ET</th><th>from 30 Apr 2026 only</th><th>exact Friday anchor only</th></tr>
 {''.join(prow)}</table></div>
 <p class="muted">Weekends from 30 Apr 2026, since when trade.xyz's weekend oracle has followed a 30-minute average of its own order book.</p></details>
 <details><summary>Why correlation and hit rate are not the evidence</summary>
@@ -577,21 +607,14 @@ shown with an exact binomial p against 50% and the "always guess the more common
 <details><summary>Method</summary><ul>
 <li>Prices are the close (last trade) of Hyperliquid candles from <code>POST {esc(API_URL)}</code>, <code>candleSnapshot</code>, intervals
 {esc(meta['intervals'])}, fetched {esc(meta['fetched'])}. This is Hyperliquid L1 data from its public endpoint. Raw responses are in the repo's <code>cache/</code>.</li>
-<li>Weekend move = from the end of external pricing on Friday (17:00 ET for indices and gold, 20:00 ET for NVDA) to the last
+<li>Weekend move = from the end of external pricing on Friday (5 pm ET for indices and gold, 8 pm ET for NVDA) to the last
 trade before external pricing resumes the evening before the next NYSE session. Reopen jump = the first hour after it resumes
-(18:00 to 19:00 ET, or 20:05 to 21:00 ET for NVDA). Times in US Eastern with daylight saving from the IANA database. NYSE holidays and early closes from NYSE Group's calendars.</li>
+(6 to 7 pm ET, or 8.05 to 9 pm ET for NVDA). Times in US Eastern with daylight saving from the IANA database. NYSE holidays and early closes from NYSE Group's calendars.</li>
 <li>Slope by ordinary least squares, 95% interval from 2000 bootstrap resamples of weekends (seed 0).</li>
 <li>trade.xyz weekend pricing, from its docs. With the underlying closed, the oracle follows an average of the perp's own order book,
 and the mark is held within ±1/max leverage of the last real price (US 100 3.5%, S&amp;P 500 2%, gold 4%, NVDA 10%).</li>
 <li>Checks. No missing hours in any file. High and low contain open and close. Anchor times checked by hand across the 1 Nov 2026 clock change, and
 an independent re-run reproduced every number. Every price below lists the UTC end of its candle for comparison with the trade.xyz chart.</li>
-</ul></details>
-<details><summary>Limits</summary><ul>
-<li>These are synthetic perps that track an index, a stock and gold, not tokenized securities.</li>
-<li>Small samples (30 to 46 weekends per market with reopen data), one venue, one year. US 100 and S&amp;P 500 are nearly the same bet.</li>
-<li>The reopen jump uses the perp's own price, not the CME futures print, to stay on chain. If the perp lagged, the slope is pulled toward 0.</li>
-<li>Before June 2026 only 2-hour candles exist, which can shift anchors by an hour. Restricting to exact anchors changes little.</li>
-<li>The data says nothing about who trades or how they fare.</li>
 </ul></details>
 <details><summary>Every weekend as a table</summary><div class="scroll">
 <table><tr><th>Market</th><th>Last session</th><th>Next session (* long)</th><th>End of ext. pricing</th><th>Pre-reopen</th><th>Reopen + 1 h</th><th>Weekend move</th><th>Reopen jump</th><th>interval</th></tr>

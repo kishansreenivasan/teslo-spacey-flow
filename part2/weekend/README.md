@@ -1,4 +1,4 @@
-# Weekend perp move vs Monday: trade.xyz on Hyperliquid
+# Weekend stock perps on trade.xyz, price discovery or noise?
 
 **Question.** trade.xyz stock and index perps on Hyperliquid keep trading while the US stock
 market is closed. When real-market pricing returns on Sunday evening, is the weekend move undone (noise) or does it stick (information)?
@@ -13,7 +13,6 @@ Python 3.9 or newer, standard library only (on Windows also `pip install tzdata`
 python -m unittest -v test_weekend.py      # offline; checks calendar/DST/anchor logic
 python weekend.py --offline --intervals 1h,2h   # rebuild the published page from cache/
 python weekend.py --intervals 1h,2h        # fetch fresh candles first, then rebuild
-python weekend.py --intervals 1h,2h        # add 2h candles to reach further back (see "Sample")
 python weekend.py --offline                # rebuild from cache/ only
 python weekend.py --exclude-long           # drop long weekends
 python weekend.py --conclusion "..."       # put your conclusion into the page
