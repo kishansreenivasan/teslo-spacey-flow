@@ -211,5 +211,7 @@ assert "%%" not in page
 PRINT = """<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>{t}</title><style>@page{{size:A4;margin:17mm 19mm}}body{{font:10.4pt/1.38 system-ui,"Segoe UI",Arial,sans-serif;color:#04060c;margin:0}}h2{{font-size:17pt;line-height:1.15;margin:0 0 7pt}}h3{{font-size:11.5pt;margin:10pt 0 3pt;break-after:avoid}}p,ul,ol{{margin:0 0 5pt}}ul,ol{{padding-left:15pt}}li{{margin-bottom:2pt}}a{{color:inherit}}sup{{line-height:0;font-size:7.5pt}}sup a{{text-decoration:none}}.fn{{border-top:.5pt solid #9aa3b5;margin-top:9pt;padding-top:5pt;font-size:8.3pt;line-height:1.3}}</style>{b}</html>"""
 for n, t, b in (("description", "Teslo acquires SpaceY, description", desc), ("ai-log", "Part 1 AI log", ailog)):
     (ROOT / f"docs/{n}.print.html").write_text(PRINT.format(t=t, b=b))
-(ROOT / "index.html").write_text(page)
-print(f"index.html {len(page)//1024} KB · {len(boxes)} boxes · {len(D.ARROWS)} arrows · drawing {W}×{H}")
+(ROOT / "part1").mkdir(exist_ok=True)
+(ROOT / "part1/index.html").write_text(page)
+(ROOT / "index.html").write_text((SRC / "landing.html").read_text().replace("%%F1%%", font("Geist.woff2")))
+print(f"part1/index.html {len(page)//1024} KB · {len(boxes)} boxes · {len(D.ARROWS)} arrows · drawing {W}×{H}")

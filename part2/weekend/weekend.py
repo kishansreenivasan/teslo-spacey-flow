@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import datetime as dt
 import glob
@@ -485,20 +486,20 @@ SOURCE_HTML = (
 
 def dotwhisker_svg(items):
     """items: list of (label, slope, lo, hi, n). One row per market, x = slope."""
-    W, rowh, top, left, right = 720, 46, 40, 190, 70
-    H = top + rowh * len(items) + 44
+    W, rowh, top, left, right = 720, 58, 40, 190, 70
+    H = top + rowh * len(items) + 60
     xmin, xmax = -1.25, 0.75
     sx = lambda v: left + (v - xmin) / (xmax - xmin) * (W - left - right)
     p = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="Reopen slope by market with 95% intervals">']
     for t in (-1, -0.5, 0, 0.5):
-        p.append(f'<line class="grid" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-34}"/>')
-        p.append(f'<text class="tick" x="{sx(t):.1f}" y="{H-18}" text-anchor="middle">{t:+.1f}'.replace("+0.0", "0") + '</text>')
+        p.append(f'<line class="grid" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-50}"/>')
+        p.append(f'<text class="tick" x="{sx(t):.1f}" y="{H-30}" text-anchor="middle">{t:+.1f}'.replace("+0.0", "0") + '</text>')
     for t, lab, anchor in ((-1, "−1 undone (noise)", "start"), (0, "0 sticks (information)", "start")):
-        p.append(f'<line class="ref" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-34}"/>')
+        p.append(f'<line class="ref" x1="{sx(t):.1f}" y1="{top-10}" x2="{sx(t):.1f}" y2="{H-50}"/>')
         p.append(f'<text class="reflab" x="{sx(t)+4:.1f}" y="{top-16}" text-anchor="{anchor}">{esc(lab)}</text>')
     for i, (label, s, lo, hi, n) in enumerate(items):
         y = top + rowh * i + rowh / 2
-        p.append(f'<text class="rowlab" x="{left-12}" y="{y+4:.1f}" text-anchor="end">{esc(label)}</text>')
+        p.append(f'<text class="rowlab" x="{left-12}" y="{y-1:.1f}" text-anchor="end">{esc(label)}</text>')
         p.append(f'<text class="tick" x="{left-12}" y="{y+18:.1f}" text-anchor="end">{n} weekends</text>')
         tip = f"{label}, slope {s:.2f}, 95% interval {lo:.2f} to {hi:.2f}, {n} weekends"
         p.append(f'<g class="hit"><title>{esc(tip)}</title>'
@@ -508,9 +509,22 @@ def dotwhisker_svg(items):
                  f'<line class="whisk" x1="{sx(hi):.1f}" y1="{y-6:.1f}" x2="{sx(hi):.1f}" y2="{y+6:.1f}"/>'
                  f'<circle class="dot" cx="{sx(s):.1f}" cy="{y:.1f}" r="6"/></g>')
         p.append(f'<text class="val" x="{W-right+14}" y="{y+4:.1f}">{s:+.2f}</text>'.replace("-", "−"))
-    p.append(f'<text class="axis" x="{(left + W - right)/2:.1f}" y="{H-2}" text-anchor="middle">Slope of the first-hour reopen jump on the weekend move (dot) with 95% bootstrap interval</text>')
+    p.append(f'<text class="axis" x="{(left + W - right)/2:.1f}" y="{H-4}" text-anchor="middle">Slope of the first-hour reopen jump on the weekend move (dot) with 95% bootstrap interval</text>')
     p.append("</svg>")
     return "".join(p)
+
+
+def font_face() -> str:
+    """Embed Part 1's font so both parts match. Without it the page falls back to the system font."""
+    path = os.path.join(HERE, "..", "..", "src", "fonts", "Geist.woff2")
+    if not os.path.exists(path):
+        return ""
+    with open(path, "rb") as f:
+        data = base64.b64encode(f.read()).decode()
+    return f'@font-face{{font-family:Geist;src:url(data:font/woff2;base64,{data}) format("woff2");font-weight:100 900}}'
+
+
+FONT_FACE = font_face()
 
 
 def render_html(results: dict, meta: dict) -> str:
@@ -551,32 +565,42 @@ def render_html(results: dict, meta: dict) -> str:
 <title>Weekend stock perps, price discovery or noise?</title>
 <meta name="claude:search" content="A one-page data dashboard testing whether weekend trading in on-chain stock, index and gold perpetual futures on Hyperliquid is price discovery or noise. It shows a dot-and-interval chart of reopen slopes per market, small scatter plots of every weekend, and folded method, limits and sources. Also known as a weekend price discovery study or event study.">
 <style>
-.viz-root{{color-scheme:light;--surface-1:#fff;--surface-2:#f6f6f4;--text-primary:#191919;--text-secondary:#666;--grid:#e6e6e6;--series-1:#257de0;--ref:#9c9c9c}}
-@media (prefers-color-scheme:dark){{:root:where(:not([data-theme="light"])) .viz-root{{color-scheme:dark;--surface-1:#191919;--surface-2:#222;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333;--series-1:#338ced;--ref:#777}}}}
-*{{box-sizing:border-box}} body{{margin:0;background:var(--surface-1)}}
-.viz-root{{background:var(--surface-1);color:var(--text-primary);font:16px/1.55 system-ui,-apple-system,sans-serif;padding:32px 20px 64px;max-width:1040px;margin:auto}}
-h1{{font-size:30px;line-height:1.2;margin:0 0 8px}} h2{{font-size:19px;margin:36px 0 8px}}
-.sub{{color:var(--text-secondary);margin:0 0 20px}} .muted,small,figcaption{{color:var(--text-secondary)}}
-.answer{{background:var(--surface-2);border-radius:12px;padding:18px 20px;margin:20px 0}}
-.answer p{{margin:0 0 8px}} .answer p:last-child{{margin:0}} .answer strong{{font-weight:650}}
-.tiles{{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 4px}} .tile{{flex:1 1 150px;border:1px solid var(--grid);border-radius:10px;padding:10px 14px}}
-.tile b{{display:block;font-size:24px;font-weight:650}} .tile span{{color:var(--text-secondary);font-size:13px}}
-.panels{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}} .panel{{margin:0}} svg{{width:100%;height:auto;display:block}}
-a{{color:var(--series-1)}} .grid{{stroke:var(--grid);stroke-width:1}} .ref{{stroke:var(--ref);stroke-dasharray:4 4;stroke-width:1.5}}
+{FONT_FACE}
+:root{{color-scheme:light dark;--surface-1:light-dark(#fff,#0a1230);--surface-2:light-dark(#f5f8fe,#0d1739);--text-primary:light-dark(#04060c,#eef2fb);--text-secondary:light-dark(#575c66,#a9b6d3);--grid:light-dark(#d3dae7,#33457c);--series-1:light-dark(#285de1,#8fb1f7);--ref:light-dark(#8a93a6,#7f8fb8)}}
+:root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
+*{{box-sizing:border-box}} body{{margin:0;background:var(--surface-1);color:var(--text-primary);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}}
+.bar{{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 max(16px,2vw);background:var(--surface-1);border-bottom:1px solid var(--grid)}}
+.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}}
+:focus-visible{{outline:3px solid var(--series-1);outline-offset:3px}}
+.hero{{margin:12px;border-radius:20px;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 64px;align-items:end;padding:clamp(56px,8vw,112px) max(32px,calc((100vw - 1064px)/2));background:radial-gradient(max(1100px,85vw) 900px at 100% 0,#285de1 0,#1f4bbe 18%,#163177 40%,#0b1a45 66%,#03060d 100%),#03060d}}
+.hero p{{margin:0;color:#d5dff5;font-size:17px}} .hero .sub{{margin-top:22px}}
+h1{{font-weight:300;font-size:clamp(40px,4.8vw,68px);line-height:1.03;letter-spacing:-.04em;margin:0;text-wrap:balance}}
+h2{{font-weight:300;font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-.03em;margin:clamp(48px,5vw,68px) 0 16px;text-wrap:balance}}
+.viz-root{{max-width:1104px;margin:auto;padding:0 32px 72px}} .viz-root>p,.viz-root>ul,.src{{max-width:76ch}} .viz-root>ul{{padding-left:20px}} li{{margin-bottom:8px}}
+strong{{font-weight:600}} .muted,small,figcaption{{color:var(--text-secondary)}}
+.answer{{background:var(--surface-2);border:1px solid var(--grid);border-radius:12px;padding:clamp(22px,3vw,36px);margin:clamp(40px,5vw,64px) 0 16px;display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}}
+.answer p{{margin:0}} .answer strong{{display:block;font-weight:400;font-size:21px;line-height:1.25;letter-spacing:-.015em;margin-bottom:8px}}
+.tiles{{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}} .tile{{border:1px solid var(--grid);border-radius:12px;padding:20px 24px}}
+.tile b{{display:block;font-size:44px;font-weight:300;line-height:1.1;letter-spacing:-.03em}} .tile span{{color:var(--text-secondary);font-size:14px}}
+.panels{{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}} .panel{{margin:0;border:1px solid var(--grid);border-radius:12px;padding:20px}} svg{{width:100%;height:auto;display:block}}
+a{{color:var(--series-1);text-underline-offset:3px;overflow-wrap:anywhere}} .grid{{stroke:var(--grid);stroke-width:1}} .ref{{stroke:var(--ref);stroke-dasharray:4 4;stroke-width:1.5}}
 .fit{{stroke:var(--text-secondary);stroke-width:2}} .dot{{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}}
 .dot.long{{fill:none;stroke:var(--series-1);stroke-width:2}} .whisk{{stroke:var(--series-1);stroke-width:2;stroke-linecap:round}}
 .hit:hover .whisk{{stroke-width:3}} .tick{{font-size:11px;fill:var(--text-secondary)}} .axis{{font-size:12px;fill:var(--text-secondary)}}
 .rowlab{{font-size:14px;fill:var(--text-primary)}} .val{{font-size:13px;fill:var(--text-primary);font-weight:600}} .reflab{{font-size:11px;fill:var(--text-secondary)}}
-.scroll{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:13px}}
-td,th{{border-bottom:1px solid var(--grid);padding:5px 7px;text-align:left;vertical-align:top}} th{{font-weight:600}}
-details{{border-top:1px solid var(--grid);padding:12px 0}} summary{{cursor:pointer;font-weight:600}}
-@media (max-width:600px){{h1{{font-size:24px}} .viz-root{{padding:20px 14px 48px;font-size:15px}}}}
-.src{{font-size:14px;color:var(--text-secondary)}} sup{{font-size:11px}}
-footer{{margin-top:40px;color:var(--text-secondary);font-size:14px}}
-</style></head><body><main class="viz-root">
-<h1>Weekend stock perps, price discovery or noise?</h1>
-<p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p>
-{WHY_HTML}
+.scroll{{overflow-x:auto}} table{{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}}
+td,th{{border-bottom:1px solid var(--grid);padding:8px;text-align:left;vertical-align:top}} th{{font-weight:600}} code{{font-size:.9em;overflow-wrap:anywhere}}
+details{{border-top:1px solid var(--grid);padding:18px 0}} summary{{cursor:pointer;font-size:17px;font-weight:500}} summary:hover{{color:var(--series-1)}}
+.src{{font-size:14px;color:var(--text-secondary);padding-left:20px}} sup{{font-size:11px;line-height:0}}
+footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:var(--text-secondary);font-size:14px}}
+@media (max-width:860px){{.hero{{grid-template-columns:1fr;padding:56px 32px}} .answer{{grid-template-columns:1fr}}}}
+@media (max-width:600px){{.hero{{margin:8px;padding:40px 20px;border-radius:16px}} .viz-root{{padding:0 20px 56px}} .tiles,.panels{{grid-template-columns:1fr;gap:12px}} .panel{{padding:14px}} .chart,.chart svg{{overflow:visible}} .chart .rowlab{{font-size:19px}} .chart .tick{{font-size:17px}} .chart .reflab{{font-size:17px}} .chart .val{{font-size:20px}} .chart .axis{{font-size:15px}} .bar .back{{padding:11px 14px}}}}
+</style><script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch{{}}</script></head><body>
+<header class="bar"><a href="#">Weekend stock perps</a><a class="back" href="../../../">Both parts</a></header>
+<main><div class="hero"><div><h1>Weekend stock perps, price discovery or noise?</h1>
+<p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p></div>
+{WHY_HTML}</div>
+<div class="viz-root">
 <div class="answer">{meta.get('conclusion_html') or '<p>' + esc(meta.get('conclusion', DEFAULT_CONCLUSION)) + '</p>'}</div>
 <div class="tiles">
 <div class="tile"><b>{len(results)}</b><span>markets, the US 100 index, the S&amp;P 500, gold and NVIDIA</span></div>
@@ -586,7 +610,7 @@ footer{{margin-top:40px;color:var(--text-secondary);font-size:14px}}
 <h2>Is the weekend move undone when real prices return?</h2>
 <p class="muted">One score per market. It is how much of the weekend move the first hour after Sunday’s reopen takes back.
 A score of −1 means all of it, which is what noise would do. A score of 0 means none. The bars show the 95% range.</p>
-{dotwhisker_svg(items)}
+<div class="scroll chart">{dotwhisker_svg(items)}</div>
 {CHOICES_HTML}
 <h2>Every weekend</h2>
 <p class="muted">Each dot is one weekend. Across is the weekend move. Up is the move in the first hour after the reopen.
@@ -621,7 +645,7 @@ an independent re-run reproduced every number. Every price below lists the UTC e
 {''.join(trows)}</table></div></details>
 <h2>Sources</h2><ol class="src">{sources}</ol>
 <footer>Code, raw data and run instructions at <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
-</main></body></html>"""
+</div></main></body></html>"""
 
 
 REPO_URL = "https://github.com/kishansreenivasan/teslo-spacey-flow/tree/main/part2"
