@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import base64
 import csv
 import datetime as dt
@@ -525,6 +526,35 @@ def font_face() -> str:
 FONT_FACE = font_face()
 
 
+def ai_log_html():
+    """Render ../ai-log.md (headings, bullets, paragraphs, bold) as simple HTML."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ai-log.md")
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        return ""
+    out, inlist = [], False
+    def inline(t):
+        t = esc(t)
+        return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    for ln in lines:
+        if ln.startswith("- "):
+            if not inlist:
+                out.append("<ul>"); inlist = True
+            out.append(f"<li>{inline(ln[2:])}</li>"); continue
+        if inlist:
+            out.append("</ul>"); inlist = False
+        if ln.startswith("## "):
+            out.append(f"<h3>{inline(ln[3:])}</h3>")
+        elif ln.startswith("# "):
+            out.append(f"<h2>{inline(ln[2:].replace('**',''))}</h2>")
+        elif ln.strip():
+            out.append(f"<p>{inline(ln)}</p>")
+    if inlist:
+        out.append("</ul>")
+    return "".join(out)
+
+
 def render_html(results: dict, meta: dict) -> str:
     items, panels, prow, srow, trows = [], [], [], [], []
     total_weekends = 0
@@ -568,7 +598,7 @@ def render_html(results: dict, meta: dict) -> str:
 :root[data-theme=light]{{color-scheme:light}}:root[data-theme=dark]{{color-scheme:dark}}
 *{{box-sizing:border-box}} body{{margin:0;background:var(--surface-1);color:var(--text-primary);font:16px/1.55 Geist,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}}
 .bar{{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 max(16px,2vw);background:var(--surface-1);border-bottom:1px solid var(--grid)}}
-.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}}
+.bar a{{color:inherit;text-decoration:none;white-space:nowrap;font-weight:700}} .bar .back{{font-size:14px;font-weight:500;line-height:1;padding:13px 19px;border:1px solid var(--grid);border-radius:99px}} .bar .back:hover{{border-color:currentColor}} .bar .right{{display:flex;gap:8px}} dialog{{border:0;padding:0;margin:0 0 0 auto;width:min(720px,100vw);max-width:none;height:100vh;height:100dvh;max-height:none;background:var(--surface-1);color:var(--text-primary);overflow:auto}} dialog::backdrop{{background:#0007}} .dh{{position:sticky;top:0;display:flex;align-items:center;gap:16px;padding:16px 28px;background:var(--surface-1);border-bottom:1px solid var(--grid)}} .dh b{{flex:1}} .dh .x{{background:none;border:0;color:inherit;font-size:28px;line-height:1;cursor:pointer}} .doc{{padding:8px 28px 48px;max-width:70ch}} .doc h2{{margin:24px 0 8px}} .doc h3{{font-size:19px;font-weight:500;margin:28px 0 8px}} .doc ul{{padding-left:20px}} .bar .right .back{{white-space:nowrap;display:inline-flex;align-items:center}} @media (max-width:600px){{.bar>a:first-child{{display:none}} .bar{{justify-content:flex-end}} .bar .right .back{{padding:9px 12px;font-size:13px}} .bar .right{{gap:6px}}}} .bar button.back{{background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}}
 :focus-visible{{outline:3px solid var(--series-1);outline-offset:3px}}
 .hero{{margin:12px;border-radius:20px;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px 64px;align-items:end;padding:clamp(56px,8vw,112px) max(32px,calc((100vw - 1064px)/2));background:radial-gradient(max(1100px,85vw) 900px at 100% 0,#285de1 0,#1f4bbe 18%,#163177 40%,#0b1a45 66%,#03060d 100%),#03060d}}
 .hero p{{margin:0;color:#d5dff5;font-size:17px}} .hero .sub{{margin-top:22px}}
@@ -594,7 +624,7 @@ footer{{margin-top:56px;padding-top:20px;border-top:1px solid var(--grid);color:
 @media (max-width:860px){{.hero{{grid-template-columns:1fr;padding:56px 32px}} .answer{{grid-template-columns:1fr}}}}
 @media (max-width:600px){{.hero{{margin:8px;padding:40px 20px;border-radius:16px}} .viz-root{{padding:0 20px 56px}} .tiles,.panels{{grid-template-columns:1fr;gap:12px}} .panel{{padding:14px}} .chart,.chart svg{{overflow:visible}} .chart .rowlab{{font-size:19px}} .chart .tick{{font-size:17px}} .chart .reflab{{font-size:17px}} .chart .val{{font-size:20px}} .chart .axis{{font-size:15px}} .bar .back{{padding:11px 14px}}}}
 </style><script>try{{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}}catch{{}}</script></head><body>
-<header class="bar"><a href="#">Weekend stock perps</a><a class="back" href="../../../">Both parts</a></header>
+<header class="bar"><a href="#">Weekend stock perps</a><span class="right"><button id="open-log" class="back">AI log</button><a class="back" href="{esc(REPO_URL)}" target="_blank" rel="noopener">Repository</a><button id="theme" class="back" aria-label="Switch between light and dark">Dark</button><a class="back" href="../../../">Home</a></span></header>
 <main><div class="hero"><div><h1>Weekend stock perps, price discovery or noise?</h1>
 <p class="sub">trade.xyz perps on Hyperliquid, {esc(meta['period'])}.</p></div>
 {WHY_HTML}</div>
@@ -641,7 +671,11 @@ and the mark is held within ±1/max leverage of the last real price (US 100 3.5%
 {''.join(trows)}</table></div></details>
 <h2>Sources</h2><ol class="src">{sources}</ol>
 <footer>Code, raw data and run instructions at <a href="{esc(REPO_URL)}">{esc(REPO_URL)}</a></footer>
-</div></main></body></html>"""
+</div></main>
+<dialog id="log" aria-label="AI log"><div class="dh"><b>AI log</b><a href="ai-log.pdf" target="_blank" rel="noopener">Open as PDF</a><button class="x" id="logx" aria-label="Close">×</button></div><article class="doc">{ai_log_html()}</article></dialog>
+<script>const dlg=document.getElementById('log');document.getElementById('open-log').onclick=()=>dlg.showModal();document.getElementById('logx').onclick=()=>dlg.close();dlg.onclick=e=>{{if(e.target===dlg)dlg.close()}};
+const root=document.documentElement,btn=document.getElementById('theme'),dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches,name=()=>btn.textContent=dark()?'Light':'Dark';
+btn.onclick=()=>{{root.dataset.theme=dark()?'light':'dark';try{{localStorage.setItem('theme',root.dataset.theme)}}catch{{}}name()}};name();</script></body></html>"""
 
 
 REPO_URL = "https://github.com/kishansreenivasan/teslo-spacey-flow/tree/main/part2"
